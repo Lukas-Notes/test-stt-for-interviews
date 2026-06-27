@@ -1,0 +1,9 @@
+.env
+node_modules/
+out/*
+*.transcript.json
+*.wav
+*.WAV
+*.m4a
+*.mp3
+*.MP4
