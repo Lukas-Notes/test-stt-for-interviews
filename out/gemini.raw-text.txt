@@ -1,0 +1,707 @@
+{
+  "duration_seconds": 502.0,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "speaker": "A",
+      "text": "Are you ready? I'm ready. What were you going to say? Oh, you're done."
+    },
+    {
+      "start": 5.0,
+      "end": 15.0,
+      "speaker": "A",
+      "text": "Well, you don't have to answer, but I hope you have a funny story. What's something crazy that's happened to you in a public place? Something memorable or funny."
+    },
+    {
+      "start": 15.0,
+      "end": 24.0,
+      "speaker": "B",
+      "text": "Oh, I got on the train yesterday and I saw, for the second time, someone wearing boxer shorts."
+    },
+    {
+      "start": 24.0,
+      "end": 25.0,
+      "speaker": "A",
+      "text": "Boxer shorts?"
+    },
+    {
+      "start": 25.0,
+      "end": 28.0,
+      "speaker": "B",
+      "text": "Yeah, like underwear boxers."
+    },
+    {
+      "start": 28.0,
+      "end": 29.0,
+      "speaker": "A",
+      "text": "Like underwear boxers?"
+    },
+    {
+      "start": 29.0,
+      "end": 30.0,
+      "speaker": "B",
+      "text": "Yeah, just boxers."
+    },
+    {
+      "start": 30.0,
+      "end": 33.0,
+      "speaker": "A",
+      "text": "No, I need to go to London for a trip."
+    },
+    {
+      "start": 33.0,
+      "end": 36.0,
+      "speaker": "B",
+      "text": "I was like, how is this the second time I've seen this?"
+    },
+    {
+      "start": 36.0,
+      "end": 39.0,
+      "speaker": "A",
+      "text": "Oh, I thought you meant like it was the same person."
+    },
+    {
+      "start": 39.0,
+      "end": 44.0,
+      "speaker": "B",
+      "text": "Oh, no, I swear I thought it was just a coincidence. It's like a trend in the UK."
+    },
+    {
+      "start": 44.0,
+      "end": 48.0,
+      "speaker": "A",
+      "text": "Wait, wait, wait, I have a few more."
+    },
+    {
+      "start": 48.0,
+      "end": 56.0,
+      "speaker": "B",
+      "text": "Yeah, I don't know. I can't think. I think off the top of my head that would be the like, oh, actually, last week in London I saw someone eating a bag of eggs, boiled eggs."
+    },
+    {
+      "start": 56.0,
+      "end": 59.0,
+      "speaker": "B",
+      "text": "She was popping the eggs, like, all over her face."
+    },
+    {
+      "start": 59.0,
+      "end": 62.0,
+      "speaker": "A",
+      "text": "I can imagine some of that, like, people are like..."
+    },
+    {
+      "start": 62.0,
+      "end": 65.0,
+      "speaker": "B",
+      "text": "Oh, sorry. Sorry."
+    },
+    {
+      "start": 65.0,
+      "end": 107.0,
+      "speaker": "B",
+      "text": "Other than that, I haven't got anything."
+    },
+    {
+      "start": 107.0,
+      "end": 111.0,
+      "speaker": "A",
+      "text": "Okay, next question. What makes a guy creepy?"
+    },
+    {
+      "start": 111.0,
+      "end": 112.0,
+      "speaker": "B",
+      "text": "A guy?"
+    },
+    {
+      "start": 112.0,
+      "end": 125.0,
+      "speaker": "A",
+      "text": "Yeah, it's something that comes, comes, comes out around as a adjective, right? Encapsulates so many things. If you can think of the moment where you're like, 'Hey, this is...'"
+    },
+    {
+      "start": 125.0,
+      "end": 135.0,
+      "speaker": "B",
+      "text": "Weird staring. Staring for too long."
+    },
+    {
+      "start": 135.0,
+      "end": 140.0,
+      "speaker": "A",
+      "text": "Staring for too long?"
+    },
+    {
+      "start": 140.0,
+      "end": 145.0,
+      "speaker": "B",
+      "text": "Probably, especially when they're with their partner. Do you know what I mean? Or like an old man, like an old, like, 60-something old man staring at you."
+    },
+    {
+      "start": 145.0,
+      "end": 151.0,
+      "speaker": "A",
+      "text": "A giant age difference, yeah?"
+    },
+    {
+      "start": 151.0,
+      "end": 154.0,
+      "speaker": "B",
+      "text": "Yeah, maybe. Old men, old men."
+    },
+    {
+      "start": 154.0,
+      "end": 157.0,
+      "speaker": "A",
+      "text": "You just... you feel it."
+    },
+    {
+      "start": 157.0,
+      "end": 159.0,
+      "speaker": "A",
+      "text": "How old is old?"
+    },
+    {
+      "start": 159.0,
+      "end": 161.0,
+      "speaker": "B",
+      "text": "What do you think?"
+    },
+    {
+      "start": 161.0,
+      "end": 204.0,
+      "speaker": "A",
+      "text": "Don't tell me."
+    },
+    {
+      "start": 204.0,
+      "end": 206.0,
+      "speaker": "B",
+      "text": "Maybe like 27."
+    },
+    {
+      "start": 206.0,
+      "end": 214.0,
+      "speaker": "A",
+      "text": "Oh, Jesus. No, that's not old. No, I'm actually 27. That is creepy old man."
+    },
+    {
+      "start": 214.0,
+      "end": 217.0,
+      "speaker": "B",
+      "text": "27 is quite old."
+    },
+    {
+      "start": 217.0,
+      "end": 222.0,
+      "speaker": "A",
+      "text": "Yeah? Yeah, so how am I going to feel when I'm 47? I'll be like, those two British girls by this blue wall."
+    },
+    {
+      "start": 222.0,
+      "end": 225.0,
+      "speaker": "B",
+      "text": "Well, at least you'll remember us."
+    },
+    {
+      "start": 225.0,
+      "end": 226.0,
+      "speaker": "A",
+      "text": "Yeah."
+    },
+    {
+      "start": 226.0,
+      "end": 229.0,
+      "speaker": "B",
+      "text": "At least people do remember."
+    },
+    {
+      "start": 229.0,
+      "end": 235.0,
+      "speaker": "A",
+      "text": "Yeah, okay. But what, wait, you said something before with the staring, like, guys staring with their partner."
+    },
+    {
+      "start": 235.0,
+      "end": 240.0,
+      "speaker": "B",
+      "text": "Yeah, like, quite literally, they'll sit there with their partner and stare at you."
+    },
+    {
+      "start": 240.0,
+      "end": 248.0,
+      "speaker": "A",
+      "text": "Their partner or like, what do you mean? Like, their girlfriend?"
+    },
+    {
+      "start": 248.0,
+      "end": 252.0,
+      "speaker": "B",
+      "text": "Yeah, like, so for example, you're with your girlfriend and I'm staring at them."
+    },
+    {
+      "start": 252.0,
+      "end": 253.0,
+      "speaker": "A",
+      "text": "Yeah."
+    },
+    {
+      "start": 253.0,
+      "end": 255.0,
+      "speaker": "B",
+      "text": "So you would feel it's creepy."
+    },
+    {
+      "start": 255.0,
+      "end": 256.0,
+      "speaker": "A",
+      "text": "Yeah, yeah, yeah."
+    },
+    {
+      "start": 256.0,
+      "end": 258.0,
+      "speaker": "B",
+      "text": "That way, okay."
+    },
+    {
+      "start": 258.0,
+      "end": 301.0,
+      "speaker": "A",
+      "text": "I've never thought or, or heard about it."
+    },
+    {
+      "start": 301.0,
+      "end": 305.0,
+      "speaker": "B",
+      "text": "Okay, well, tell everyone in the world don't do that, because it's just weird."
+    },
+    {
+      "start": 305.0,
+      "end": 306.0,
+      "speaker": "A",
+      "text": "Oh, okay."
+    },
+    {
+      "start": 306.0,
+      "end": 310.0,
+      "speaker": "A",
+      "text": "Have you, have you lived here or been here long, in London?"
+    },
+    {
+      "start": 310.0,
+      "end": 313.0,
+      "speaker": "B",
+      "text": "No, I just got here last night."
+    },
+    {
+      "start": 313.0,
+      "end": 323.0,
+      "speaker": "A",
+      "text": "Really? I would love to ask so much, what are the cultural differences, but I know that would require that you actually had some experience."
+    },
+    {
+      "start": 323.0,
+      "end": 329.0,
+      "speaker": "B",
+      "text": "But, like, from what I've seen, it's very similar. Like, the way people dress, you can tell."
+    },
+    {
+      "start": 329.0,
+      "end": 330.0,
+      "speaker": "A",
+      "text": "No."
+    },
+    {
+      "start": 330.0,
+      "end": 335.0,
+      "speaker": "B",
+      "text": "Yeah, everyone's dressed like, the fashion is very similar."
+    },
+    {
+      "start": 335.0,
+      "end": 341.0,
+      "speaker": "A",
+      "text": "No, people wear like, their shoes are like, nice, but they're like, dirty, like, it's..."
+    },
+    {
+      "start": 341.0,
+      "end": 343.0,
+      "speaker": "B",
+      "text": "No, it's not dirty."
+    },
+    {
+      "start": 343.0,
+      "end": 345.0,
+      "speaker": "A",
+      "text": "No, it's like, very cool, very cool."
+    },
+    {
+      "start": 345.0,
+      "end": 348.0,
+      "speaker": "B",
+      "text": "Like, I love that people just, like, don't care."
+    },
+    {
+      "start": 348.0,
+      "end": 351.0,
+      "speaker": "A",
+      "text": "I mean, it's kind of..."
+    },
+    {
+      "start": 351.0,
+      "end": 355.0,
+      "speaker": "B",
+      "text": "People are really cool. I love that there is history."
+    },
+    {
+      "start": 355.0,
+      "end": 358.0,
+      "speaker": "A",
+      "text": "Yeah, that is, that is interesting."
+    },
+    {
+      "start": 358.0,
+      "end": 400.0,
+      "speaker": "B",
+      "text": "Have you been to London?"
+    },
+    {
+      "start": 400.0,
+      "end": 401.0,
+      "speaker": "A",
+      "text": "No."
+    },
+    {
+      "start": 401.0,
+      "end": 402.0,
+      "speaker": "B",
+      "text": "No."
+    },
+    {
+      "start": 402.0,
+      "end": 408.0,
+      "speaker": "A",
+      "text": "I heard so many things, so I'm like, I need to go and see for myself."
+    },
+    {
+      "start": 408.0,
+      "end": 410.0,
+      "speaker": "B",
+      "text": "It is, it's nice."
+    },
+    {
+      "start": 410.0,
+      "end": 413.0,
+      "speaker": "A",
+      "text": "So you'll have to keep on, uh, making content."
+    },
+    {
+      "start": 413.0,
+      "end": 417.0,
+      "speaker": "B",
+      "text": "Wait, wait, wait, what's next? I have a question for you."
+    },
+    {
+      "start": 417.0,
+      "end": 419.0,
+      "speaker": "A",
+      "text": "Go on."
+    },
+    {
+      "start": 419.0,
+      "end": 421.0,
+      "speaker": "B",
+      "text": "Oh, you want to do a reverse?"
+    },
+    {
+      "start": 421.0,
+      "end": 423.0,
+      "speaker": "A",
+      "text": "Yeah, yeah. Do you want us to interview you?"
+    },
+    {
+      "start": 423.0,
+      "end": 425.0,
+      "speaker": "A",
+      "text": "I'm good."
+    },
+    {
+      "start": 425.0,
+      "end": 426.0,
+      "speaker": "B",
+      "text": "Oh, okay."
+    },
+    {
+      "start": 426.0,
+      "end": 428.0,
+      "speaker": "A",
+      "text": "But what would you ask?"
+    },
+    {
+      "start": 428.0,
+      "end": 430.0,
+      "speaker": "B",
+      "text": "What's your dream?"
+    },
+    {
+      "start": 430.0,
+      "end": 455.0,
+      "speaker": "A",
+      "text": "What's my dream? That's a good question. I, I thought about asking that before. There's this guy going around, I think on TikTok, going and asking, 'What's your dream?' And then another one is asking, uh, uh, about their biggest regret."
+    },
+    {
+      "start": 455.0,
+      "end": 505.0,
+      "speaker": "A",
+      "text": "Two of the hard, hard, hard-knocks, I think, on TikTok. Interesting. Who, who asked about the regret? I think I was going to ask that also."
+    },
+    {
+      "start": 505.0,
+      "end": 509.0,
+      "speaker": "B",
+      "text": "Me. I asked about regret."
+    },
+    {
+      "start": 509.0,
+      "end": 516.0,
+      "speaker": "A",
+      "text": "But I heard it's from, we had it on the list also."
+    },
+    {
+      "start": 516.0,
+      "end": 518.0,
+      "speaker": "B",
+      "text": "I asked, though."
+    },
+    {
+      "start": 518.0,
+      "end": 519.0,
+      "speaker": "A",
+      "text": "You did?"
+    },
+    {
+      "start": 519.0,
+      "end": 525.0,
+      "speaker": "B",
+      "text": "Yeah, I was just trying to answer. I mean, you're still young, so..."
+    },
+    {
+      "start": 525.0,
+      "end": 536.0,
+      "speaker": "A",
+      "text": "I, I thought about it a lot because there's a lot of pressure. When you're young, I think that you have this thing that you have to look like you have it figured out."
+    },
+    {
+      "start": 536.0,
+      "end": 544.0,
+      "speaker": "A",
+      "text": "But the reality is that no one fucking cares, they don't even notice."
+    },
+    {
+      "start": 544.0,
+      "end": 546.0,
+      "speaker": "B",
+      "text": "Yeah."
+    },
+    {
+      "start": 546.0,
+      "end": 603.0,
+      "speaker": "A",
+      "text": "And I think telling, it's hard because I wish I could portray more to discover yourself and stop caring what people say, even though we've heard that so many times and, and it's, it's so much easier said than done."
+    },
+    {
+      "start": 603.0,
+      "end": 611.0,
+      "speaker": "A",
+      "text": "But the shit you're doing this for, for me, is trying to, like, polish the image that maybe is caring to be out in the public."
+    },
+    {
+      "start": 611.0,
+      "end": 615.0,
+      "speaker": "A",
+      "text": "Uh, but also, like, yeah, doing the content, making it."
+    },
+    {
+      "start": 615.0,
+      "end": 616.0,
+      "speaker": "B",
+      "text": "Yeah."
+    },
+    {
+      "start": 616.0,
+      "end": 621.0,
+      "speaker": "A",
+      "text": "But also, I think what I've done now, some of the, like, the past years, I've started journaling."
+    },
+    {
+      "start": 621.0,
+      "end": 623.0,
+      "speaker": "B",
+      "text": "Why do you say that? Journaling?"
+    },
+    {
+      "start": 623.0,
+      "end": 624.0,
+      "speaker": "A",
+      "text": "Yeah."
+    },
+    {
+      "start": 624.0,
+      "end": 625.0,
+      "speaker": "B",
+      "text": "As a writer?"
+    },
+    {
+      "start": 625.0,
+      "end": 645.0,
+      "speaker": "A",
+      "text": "I think the biggest thing that I lacked, also amongst my male friends and stuff, which I valued, is emotional maturity. That's something that guys, it's very like a distant topic."
+    },
+    {
+      "start": 645.0,
+      "end": 715.0,
+      "speaker": "A",
+      "text": "It's like a lot about, like, how I can grow a bigger bicep, look better and stuff, like, even, or like, maybe buy a better car, make money. A lot of things are cool, and why not? But where does that come from? And what is the driving force? And actually writing it down to really dive deep into that, I think that helps a lot. And I'm doing that right now. I hate writing, I hate reading, but I keep coming back to it."
+    },
+    {
+      "start": 715.0,
+      "end": 725.0,
+      "speaker": "A",
+      "text": "And it's like, yeah, growth, because otherwise you do some things, the years pass by."
+    },
+    {
+      "start": 725.0,
+      "end": 728.0,
+      "speaker": "A",
+      "text": "And that's what I'm trying to prevent, you know?"
+    },
+    {
+      "start": 728.0,
+      "end": 729.0,
+      "speaker": "B",
+      "text": "Oh, wow."
+    },
+    {
+      "start": 729.0,
+      "end": 734.0,
+      "speaker": "A",
+      "text": "But one day I will be old and I won't have options that I have right now."
+    },
+    {
+      "start": 734.0,
+      "end": 736.0,
+      "speaker": "A",
+      "text": "And I think this is such a valuable thing."
+    },
+    {
+      "start": 736.0,
+      "end": 743.0,
+      "speaker": "B",
+      "text": "Oh, why did you say that? I've written a diary since I was like 13."
+    },
+    {
+      "start": 743.0,
+      "end": 744.0,
+      "speaker": "A",
+      "text": "Have you?"
+    },
+    {
+      "start": 744.0,
+      "end": 746.0,
+      "speaker": "B",
+      "text": "So like, for 10 years now."
+    },
+    {
+      "start": 746.0,
+      "end": 748.0,
+      "speaker": "A",
+      "text": "So you recommend it?"
+    },
+    {
+      "start": 748.0,
+      "end": 750.0,
+      "speaker": "B",
+      "text": "I know. I was like to my friends..."
+    },
+    {
+      "start": 750.0,
+      "end": 754.0,
+      "speaker": "B",
+      "text": "I said to my friends, 'Write.' I said to my friends, 'Write.' I was like, 'Why don't you write?'"
+    },
+    {
+      "start": 754.0,
+      "end": 756.0,
+      "speaker": "B",
+      "text": "No, my friends don't write."
+    },
+    {
+      "start": 756.0,
+      "end": 757.0,
+      "speaker": "A",
+      "text": "No?"
+    },
+    {
+      "start": 757.0,
+      "end": 801.0,
+      "speaker": "B",
+      "text": "No, they're like, 'Why write? Why write everything down?'"
+    },
+    {
+      "start": 801.0,
+      "end": 804.0,
+      "speaker": "B",
+      "text": "But, it's still going to last, isn't it?"
+    },
+    {
+      "start": 804.0,
+      "end": 806.0,
+      "speaker": "A",
+      "text": "Yeah."
+    },
+    {
+      "start": 806.0,
+      "end": 808.0,
+      "speaker": "B",
+      "text": "Write everything down."
+    },
+    {
+      "start": 808.0,
+      "end": 811.0,
+      "speaker": "A",
+      "text": "Okay. Any more questions?"
+    },
+    {
+      "start": 811.0,
+      "end": 814.0,
+      "speaker": "B",
+      "text": "Where's the best, where's the best wine bar?"
+    },
+    {
+      "start": 814.0,
+      "end": 816.0,
+      "speaker": "A",
+      "text": "That's a good question."
+    },
+    {
+      "start": 816.0,
+      "end": 818.0,
+      "speaker": "B",
+      "text": "Where's the best wine bar?"
+    },
+    {
+      "start": 818.0,
+      "end": 820.0,
+      "speaker": "A",
+      "text": "I have no idea."
+    },
+    {
+      "start": 820.0,
+      "end": 822.0,
+      "speaker": "B",
+      "text": "Thank you, guys."
+    }
+  ]
+}
