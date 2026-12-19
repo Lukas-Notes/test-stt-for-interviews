@@ -3,10 +3,11 @@
 // Usage: bun transcribe.ts <provider> <audio-file>
 // Providers:
 //   deepgram-nova3 | deepgram-flux
-//   assemblyai | assemblyai-35pro | assemblyai-3pro
+//   assemblyai-37 | assemblyai:<model id> | assemblyai | assemblyai-35pro | assemblyai-3pro   (3-5-pro and 3-pro deprecated 2026-11-17)
 //   whisper-diarization | whisperx | parakeet          (Replicate)
 //   chirp3 | voxtral | mai                             (OpenRouter STT — text only, no timestamps)
-//   gemini                                              (OpenRouter chat completions — timestamps via LLM)
+//   or-nova3 | or-aai-36pro                            (OpenRouter STT, verbose_json — timestamps; nova-3 also diarizes)
+//   gemini | gemini-helium                              (OpenRouter chat completions — timestamps via LLM)
 //   gpt-4o                                             (Replicate — text only)
 
 import { convertToMp3 } from "./convert-mp3.ts";
@@ -44,6 +45,8 @@ let result: any;
 
 if      (provider === "deepgram-nova3")    result = await deepgramModel("nova-3");
 else if (provider === "deepgram-flux")     result = await deepgramModel("flux-general-en");
+else if (provider.startsWith("assemblyai:")) result = await assemblyaiModel(provider.slice(11)); // any model id, e.g. assemblyai:universal-3-6-pro
+else if (provider === "assemblyai-37")     result = await assemblyaiModel("assemblyai-stt-3-7");
 else if (provider === "assemblyai")        result = await assemblyaiModel("best");
 else if (provider === "assemblyai-35pro")  result = await assemblyaiModel("universal-3-5-pro");
 else if (provider === "assemblyai-3pro")   result = await assemblyaiModel("universal-3-pro");
@@ -51,10 +54,13 @@ else if (provider === "whisper-diarization") result = await replicateRun("thomas
 else if (provider === "whisperx")          result = await replicateRun("victor-upmeet/whisperx", whisperxExtra());
 else if (provider === "gpt-4o")            result = await replicateRun("openai/gpt-4o-transcribe");
 else if (provider === "parakeet")          result = await replicateRun("nvidia/parakeet-rnnt-1.1b");
+else if (provider === "or-nova3")          result = await orStt("deepgram/nova-3", { response_format: "verbose_json", diarize: true, multipart: true });
+else if (provider === "or-aai-36pro")      result = await orStt("assemblyai/universal-3-6-pro", { response_format: "verbose_json", timestamp_granularities: ["word", "segment"] });
 else if (provider === "chirp3")            result = await orStt("google/chirp-3");
 else if (provider === "voxtral")           result = await orStt("mistralai/voxtral-mini-transcribe");
 else if (provider === "mai")               result = await orStt("microsoft/mai-transcribe-1.5");
-else if (provider === "gemini")            result = await geminiTranscribe();
+else if (provider === "gemini")            result = await geminiTranscribe("google/gemini-3.5-flash");
+else if (provider === "gemini-helium")     result = await geminiTranscribe("google/gemini-helium");
 else { console.error("unknown provider:", provider); process.exit(1); }
 
 result.wall_seconds = +((performance.now() - t0) / 1000).toFixed(1);
@@ -122,37 +128,45 @@ async function assemblyaiModel(speechModel: string) {
 
 // ─── OpenRouter STT (text-only — no timestamps) ───────────────────────────────
 
-async function orStt(model: string) {
+async function orStt(model: string, extra: Record<string, any> = {}) {
   const key = need("OPENROUTER_API_KEY");
   const mp3 = await getMp3();
+  // Some providers (Deepgram) reject base64 JSON for long audio; multipart allows up to 25 MB.
+  const multipart = !!extra.multipart; delete extra.multipart;
+  const form = new FormData();
+  if (multipart) {
+    form.append("model", model); form.append("language", "en"); form.append("file", new Blob([mp3], { type: "audio/mpeg" }), "audio.mp3");
+    for (const [k, v] of Object.entries(extra)) for (const x of [v].flat()) form.append(Array.isArray(v) ? `${k}[]` : k, String(x));
+  }
   const r = await fetch("https://openrouter.ai/api/v1/audio/transcriptions", {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, language: "en", input_audio: { data: toB64(mp3), format: "mp3" } }),
+    headers: { Authorization: `Bearer ${key}`, ...(multipart ? {} : { "Content-Type": "application/json" }) },
+    body: multipart ? form : JSON.stringify({ model, language: "en", input_audio: { data: toB64(mp3), format: "mp3" }, ...extra }),
   });
   if (!r.ok) throw new Error(`openrouter stt ${r.status}: ${await r.text()}`);
   const j: any = await r.json();
   const text = (j.text ?? "").trim();
-  // ponytail: no timestamps from OR STT — single fake segment spanning full audio
-  return { provider, model, audio: audioPath, audio_duration: j.usage?.seconds ?? null,
-    num_speakers: null, text,
-    segments: [{ start: 0, end: j.usage?.seconds ?? 0, speaker: null, text }],
-    words: null, _raw: j };
+  const dur = j.duration ?? j.usage?.seconds ?? null;
+  // verbose_json (Dec 2026): real segments/words when the model supports them; else one segment spanning the audio
+  const segments: Seg[] = j.segments?.length ? j.segments.map((s: any) => ({ start: s.start, end: s.end, speaker: s.speaker ?? null, text: s.text.trim() }))
+    : [{ start: 0, end: dur ?? 0, speaker: null, text }];
+  const words: Word[] | null = j.words?.length ? j.words.map((w: any) => ({ start: w.start, end: w.end, speaker: w.speaker ?? null, word: w.word })) : null;
+  const speakers = new Set((words ?? segments).map((x) => x.speaker).filter((x) => x != null));
+  return { provider, model, audio: audioPath, audio_duration: dur, num_speakers: speakers.size || null, text, segments, words, _raw: j };
 }
 
 // ─── Gemini via OpenRouter chat completions (LLM-generated timestamps) ────────
 
-async function geminiTranscribe() {
+async function geminiTranscribe(model: string) {
   const key = need("OPENROUTER_API_KEY");
-  const model = "google/gemini-3.5-flash";
   const mp3 = await getMp3();
-  const prompt = `This is a street interview recording. There are two speakers: the interviewer (label them Speaker A) and the person being interviewed (label them Speaker B).
+  const prompt = `This is a street interview recording. The interviewer is Speaker A; label each interviewee B, C, ... in order of first appearance.
 
 Transcribe this audio with precise timestamps. Output ONLY valid JSON — no markdown, no code fences, no explanation. Use this exact schema:
 {
   "duration_seconds": <total audio duration as float>,
   "segments": [
-    {"start": <float seconds>, "end": <float seconds>, "speaker": "A" or "B", "text": "<exact words spoken>"},
+    {"start": <float seconds>, "end": <float seconds>, "speaker": "A" | "B" | "C", "text": "<exact words spoken>"},
     ...
   ]
 }
@@ -179,7 +193,7 @@ Be precise with start/end times. Every time the speaker changes, start a new seg
   const rawText: string = j.choices?.[0]?.message?.content ?? "";
 
   // Save raw LLM text for inspection
-  await Bun.write(`${OUT}/gemini.raw-text.txt`, rawText);
+  await Bun.write(`${OUT}/${provider}.raw-text.txt`, rawText);
   // Parse JSON — strip markdown fences, extract largest JSON object
   const jsonStr = rawText.replace(/^```[a-z]*\n?/m, "").replace(/\n?```$/m, "").trim();
   let parsed: any = { segments: [] };
@@ -187,7 +201,7 @@ Be precise with start/end times. Every time the speaker changes, start a new seg
   for (const s of attempts) {
     try { parsed = JSON.parse(s); break; } catch { /* try next */ }
   }
-  if (!parsed.segments?.length) console.error("[gemini] JSON parse failed, raw saved to out/gemini.raw-text.txt");
+  if (!parsed.segments?.length) console.error(`[gemini] JSON parse failed, raw saved to out/${provider}.raw-text.txt`);
 
   const segments: Seg[] = (parsed.segments ?? []).map((s: any) => ({
     start: s.start ?? 0, end: s.end ?? 0, speaker: s.speaker ?? null, text: s.text ?? "" }));

@@ -1,6 +1,6 @@
 # AGENTS.md — Transcription API Reference & How-To
 
-Working notes for an AI agent (or human) picking this project back up. Everything here was learned by actually calling the APIs in June 2026 — including the parts the docs got wrong. Read this before writing new transcription code.
+Working notes for an AI agent (or human) picking this project back up. Everything here was learned by actually calling the APIs in June 2026 (refreshed December 2026) — including the parts the docs got wrong. Read this before writing new transcription code.
 
 > **Convention:** This file is the canonical doc. `CLAUDE.md` is a symlink to it.
 
@@ -8,13 +8,14 @@ Working notes for an AI agent (or human) picking this project back up. Everythin
 
 ## What this is
 
-An experiment to find the best speech-to-text provider for AI-assisted video cutting of short street interviews (DJI Osmo mic, English with various European accents). The decision: **AssemblyAI `universal-3-5-pro`**. See `results.md` for the full comparison, `README.md` for the short version.
+An experiment to find the best speech-to-text provider for AI-assisted video cutting of short street interviews (clip-on wireless mic, English with various European accents). The decision: **AssemblyAI `assemblyai-stt-3-7`** (June pick `universal-3-5-pro` was deprecated 2026-11-17; it still ran on 2026-12-19). See `results.md` for the full comparison, `README.md` for the short version.
 
 The harness:
 - `transcribe.ts` — one Bun script, dispatches to any provider, writes a **normalized** JSON + the **raw** API response.
-- `compare.ts` — folds all `out/*.json` into a scorecard + readable speaker-tagged sample → `COMPARISON.md`.
+- `compare.ts` — folds all `out/*.json` into a scorecard → `COMPARISON.md`.
+- `agreement.ts` — word-level disagreement (WER) between transcripts in `out/`. Agreement, not accuracy: there is no hand-made reference.
 - `convert-mp3.ts` — WAV → MP3 192 kbps (needed for OpenRouter, which wants base64 audio).
-- `run-all.sh`, `run-batch2.sh` — run providers in parallel, then compare.
+- `run-all.sh <audio>`, `run-batch2.sh <audio>` — run providers in parallel, then compare.
 
 **Prerequisites:**
 - **Bun** (global) — runtime. Bun auto-loads `.env` from the cwd, no dotenv needed.
@@ -78,7 +79,7 @@ Submit body that works:
 ```json
 {
   "audio_url": "<from upload>",
-  "speech_models": ["universal-3-5-pro"],
+  "speech_models": ["assemblyai-stt-3-7"],
   "speaker_labels": true,
   "punctuate": true,
   "format_text": true,
@@ -86,11 +87,13 @@ Submit body that works:
 }
 ```
 
-**GOTCHA:** the singular `speech_model` param is **deprecated** and returns HTTP 400. Use plural `speech_models: ["universal-3-5-pro"]` (or `["universal-3-pro"]`, `["universal-2"]`). To use the default "best" model, omit the field entirely.
+**Accepted `speech_models` (Dec 2026):** `assemblyai-stt-3-7`, `universal-2`, and the deprecated `universal-3-5-pro` / `universal-3-pro` (still running, retirement date not announced). `best` routes to 3-7, `universal` to universal-2. `slam-1`, `nano` and `universal-3-6-pro` are rejected (3-6-pro is a streaming/Sync model; OpenRouter serves it as `assemblyai/universal-3-6-pro`, with word timestamps but no diarization). Run any id with `bun transcribe.ts assemblyai:<model id> audio.wav`.
+
+**GOTCHA:** the singular `speech_model` param is **deprecated** and returns HTTP 400. Use plural `speech_models: ["assemblyai-stt-3-7"]`; list `"universal-2"` after it for automatic fallback on languages 3-7 does not cover. `universal-3-5-pro` and `universal-3-pro` were deprecated 2026-11-17 (still accepted on 2026-12-19). To use the default "best" model, omit the field entirely.
 
 Response: `text`, `words: [{text, start, end, speaker}]` (ms!), `utterances: [{speaker, start, end, text, words}]` (ms!), `audio_duration` (seconds). **Times are in milliseconds — divide by 1000.** Speaker labels are letters: "A", "B", …
 
-Pricing: ~$0.21/hr of audio (pre-recorded). Fastest good-tier model (~42s for 7.5 min).
+Pricing: $0.21/hr of audio + $0.02/hr for speaker labels (December 2026). Both `assemblyai-stt-3-7` and `universal-3-5-pro` took 10-12s for 7.5 min in December (42s in June).
 
 ### Deepgram
 
@@ -209,14 +212,20 @@ bun convert-mp3.ts input.wav output.mp3   # → ffmpeg -i input.wav -ac 1 -b:a 1
 
 ---
 
+## OpenRouter STT (Dec 2026)
+
+`POST /api/v1/audio/transcriptions` now returns `segments` and `words` with `response_format: "verbose_json"` (plus `timestamp_granularities` or `diarize: true` where the model supports them; check `GET /api/v1/audio/transcriptions/models/<model>`). Base64 JSON over ~10 MB is rejected for Deepgram (`does not support large audio inputs`): send multipart `file` instead (25 MB cap). Upstream times out after 60s per request. `or-nova3` and `or-aai-36pro` in `transcribe.ts` use this.
+
+---
+
 ## Source media facts
 
-5 street interviews, DJI Osmo mic, recorded March 2026, 3:41 to 7:26 each, 48 kHz stereo 16-bit WAV, ≈ 28.6 min ≈ 0.48 hr in total. Mixed accents (Danish, French, British, Norwegian). The benchmark clip is the longest one: an interviewer and two interviewees. Speaker A = interviewer, B (and C) = interviewee(s).
+5 street interviews recorded in March 2026 on a clip-on wireless mic, 3:41 to 7:28 each, 48 kHz stereo 16-bit WAV, ≈ 28.6 min ≈ 0.48 hr in total. Mixed accents (Danish, French, British, Norwegian). The benchmark clip is the longest one: an interviewer and two interviewees. Speaker A = interviewer, B (and C) = interviewee(s).
 
-The audio and transcripts are not in this repo, to protect the interviewees' privacy.
+The audio and transcripts are not in this repo, to protect the interviewees' privacy. Run the harness on your own recording.
 
 ---
 
 ## Next step (not yet built)
 
-Transcribe all 5 with AssemblyAI `universal-3-5-pro`, then build a cut-proposal layer that reads the diarized JSON and uses an LLM to suggest clips (topic clusters, hooks, clean endings). Gemini can ride along as a content-understanding pass — timestamps from AssemblyAI, themes from Gemini.
+Transcribe all 5 with AssemblyAI `assemblyai-stt-3-7`, then build a cut-proposal layer that reads the diarized JSON and uses an LLM to suggest clips (topic clusters, hooks, clean endings). Gemini can ride along as a content-understanding pass — timestamps from AssemblyAI, themes from Gemini.

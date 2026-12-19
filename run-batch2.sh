@@ -1,17 +1,17 @@
 #!/bin/bash
-# Batch 2: new providers — run in parallel, then compare everything.
+# Batch 2 (December 2026): current AssemblyAI models, Deepgram via OpenRouter, Gemini Helium — run in parallel, then compare everything.
 # Skips providers that already have a valid output file.
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-AUDIO="$SCRIPT_DIR/../backup wav/interview_03.WAV"
-WHISPERX_BASELINE="$SCRIPT_DIR/../interview_03.transcription.json"
+AUDIO="$(cd "$(dirname "${1:?usage: $0 <audio> [whisperx-baseline.json]}")" && pwd)/$(basename "$1")"
+WHISPERX_BASELINE="${2:-}"
 
 cd "$SCRIPT_DIR"
 mkdir -p out
 
 # New providers in batch 2
-providers=(deepgram-nova3 deepgram-flux assemblyai-35pro assemblyai-3pro chirp3 voxtral mai gemini)
+providers=(assemblyai-37 assemblyai-35pro assemblyai:universal-3-pro assemblyai:universal-2 or-aai-36pro or-nova3 gemini-helium)
 
 echo "🎙  Batch 2 — ${#providers[@]} providers in parallel on $(basename "$AUDIO")"
 echo "OR STT models (chirp3, voxtral, mai) return text-only — no timestamps."

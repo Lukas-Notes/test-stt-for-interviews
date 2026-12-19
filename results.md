@@ -1,16 +1,61 @@
 # Transcription Model Experiment — Full Results
 
-**Date:** June 2026
+**Date:** June 2026, refreshed December 2026
 **Goal:** Find the best transcription provider for AI-assisted interview cutting. Needs accurate words, accurate **word-level timestamps** (for frame-precise cuts), and **diarization** (who said what — interviewer vs. interviewee).
-**Test audio:** the longest of five street interviews (7:26, one interviewer and two interviewees, 48 kHz stereo, 82 MB). The audio is not published, to protect the interviewees' privacy. Picked because the longest, most conversational clip stresses diarization and timestamp drift the hardest.
+**Test audio:** the longest of five street interviews (7:28, one interviewer and two interviewees, 48 kHz stereo, 82 MB). The audio is not published, to protect the interviewees' privacy. Picked because the longest, most conversational clip stresses diarization and timestamp drift the hardest.
 
 ---
 
-## Scorecard (all 14 models attempted)
+## December 2026 refresh
+
+Re-run on 2026-12-19 on the same clip, as a 44.1 kHz mono WAV (AssemblyAI direct) or a 192 kbps MP3 made from it (OpenRouter). June used the original 48 kHz stereo file.
+
+### AssemblyAI models, head to head
+
+| Model | Status (Dec 2026) | Words | Interviewee words¹ | Word ts | Wall | $/hr |
+|---|---|--:|--:|:--:|--:|--:|
+| **`assemblyai-stt-3-7`** | **current flagship** | **1,025** | **352** | ✅ | **10.7s** | **$0.23** |
+| `universal-3-pro` | deprecated 2026-11-17, still runs | 1,096 | 420 | ✅ | 13.1s | $0.21 + diarization |
+| `universal-3-5-pro` | deprecated 2026-11-17, still runs | 914 | 357 | ✅ | 14.2s | $0.21 + diarization |
+| `universal-3-6-pro` (via OpenRouter) | streaming/Sync model, not accepted by AssemblyAI's async API | 1,073 | no diarization | ✅ | 7.4s | ~$0.30 |
+| `universal-2` | current, budget | 646 | 125 | ✅ | 13.4s | $0.17 |
+
+¹ Words on any speaker label other than the interviewer's. The mic sits on the interviewer, so interviewee speech is the hard part.
+
+- **3-7 is the pick.** It is the current model, the fastest of the diarizing ones, and AssemblyAI reports better diarization and word timing than 3-5-pro (cpWER 24.0% vs 29.3%, median word-start error 39 ms vs 57 ms, on their own sets).
+- **Deprecated 3-pro still picks up the most interviewee words** here (420 vs 352). Without a hand-checked reference, that could be better recall or more guessing.
+- **`universal-2` misses most of the interviewees** (125 words). Don't use it for street audio.
+- `best` now routes to 3-7 and `universal` to universal-2. `slam-1`, `nano` and `universal-3-6-pro` are rejected by the async API.
+- All AssemblyAI models still put both interviewees on one label, plus a few ghost labels of a handful of words.
+
+### Other vendors
+
+| Entrant | Words | Speakers | Word ts | Wall | $/hr | Verdict |
+|---|--:|---|:--:|--:|--:|:--:|
+| Deepgram `nova-3` via OpenRouter (`diarize: true`) | 725 | 3 (447 / 147 / 131 words) | ✅ | 8.4s | ~$0.26 | ⚠️ diarizes now, hears fewest words |
+| Gemini Helium via OpenRouter | 1,017 | interviewer + 2 interviewee labels (not checked by ear) | ❌ | 84s | ~$0.40+ (est.) | ⚠️ content layer |
+| Gemini Helium as an Antigravity agent | 1,123 | 3, assigned from context | ❌ | 108s | n/a | ✗ |
+
+- **Deepgram nova-3 diarizes through OpenRouter** (it collapsed to one speaker via its own API in June). It needs multipart upload: OpenRouter rejects base64 JSON for long audio on Deepgram.
+- **OpenRouter's STT endpoint now returns word timestamps** with `response_format: "verbose_json"`, so June's "text only" finding is out of date for models that support it.
+- **Gemini Helium mostly stopped inventing.** 79 of its 91 segments of four or more words share at least 60% of their words with what AssemblyAI heard within 30s. Where its first three words could be matched (60 of 126 segments), starts land within 0.6s 90% of the time. Still no word timestamps.
+- **An Antigravity agent "listening" with Helium is not native audio.** Its `read_file` turns audio into a 1-second-timestamped text stream first, and the agent guesses speakers from context. Worst drift was 163s.
+
+### How much they agree
+
+`bun agreement.ts <reference> <others...>` gives word-level disagreement between transcripts. Against `assemblyai-stt-3-7`: 3-5-pro 34.6%, 3-pro 36.4%, 3-6-pro 40.4%, Gemini Helium 44.1%, universal-2 46.1%, nova-3 47.9%. **The models disagree on a third to half of the words**: this is noisy street audio with two people talking over each other. These numbers rank agreement, not accuracy. An accuracy ranking needs a hand-corrected reference for at least part of the clip.
+
+### Public ranking (clean speech)
+
+On the [Artificial Analysis speech-to-text board](https://artificialanalysis.ai/speech-to-text) (read 2026-12-19, AA-WER v2.2), AssemblyAI-STT-3.7 is 11th at 2.44% WER. The top four: Alibaba Fun-Realtime-ASR-preview 1.67%, ElevenLabs Scribe v3 1.87%, Microsoft MAI-Transcribe-2.5 1.88%, Mistral Voxtral Small Transcribe 3 1.93%. Deepgram Nova-3 is at 5.10%. Those are clean benchmark sets, and not all of those models return word timestamps and diarization, which cutting needs. They are not tested on this clip.
+
+---
+
+## June 2026 scorecard (all 14 models attempted)
 
 | Provider | Model | Speakers | Word ts | Seg ts | Quality | $/hr audio | Wall (7.5min) | Cutting-ready |
 |---|---|:---:|:---:|:---:|---|--:|--:|:---:|
-| **AssemblyAI** | **universal-3-5-pro** | **2 ✅** | **✅** | **✅** | **Excellent** | **$0.21** | **42s** | **✅ WINNER** |
+| **AssemblyAI** | **universal-3-5-pro** (deprecated 2026-11-17) | **2 ✅** | **✅** | **✅** | **Excellent** | **$0.21** | **42s** | **✅ June winner** |
 | AssemblyAI | universal-3-pro | 2 ✅ | ✅ | ✅ | Excellent | $0.21 | 42s | ✅ |
 | AssemblyAI | universal (old) | 2 ✅ | ✅ | ✅ | Excellent | $0.21 | 100s | ✅ |
 | Gemini 3.5 Flash | google/gemini-3.5-flash (OR chat) | 2 ✅ | ❌ | ✅ | Plausible but ts **invented** | $0.29 | 68s | ⚠️ content only |
@@ -63,7 +108,7 @@ Gemini (via OpenRouter chat completions with audio attachment) produces *beautif
 
 | Option | $/hr | All 5 interviews |
 |---|--:|--:|
-| AssemblyAI universal-3-5-pro | $0.21 | **~$0.10** |
+| AssemblyAI assemblyai-stt-3-7 (+ speaker labels) | $0.23 | **~$0.11** |
 | Gemini 3.5 Flash (content layer) | $0.29 | ~$0.14 |
 | whisper-diarization (Replicate) | $0.70 | ~$0.34 |
 
@@ -73,20 +118,19 @@ At these volumes cost is irrelevant — pick on quality. AssemblyAI wins on both
 
 ## Recommendation
 
-1. **Transcribe all 5 interviews with AssemblyAI `universal-3-5-pro`** (`speech_models: ["universal-3-5-pro"]`, `speaker_labels: true`).
-2. Optionally run **Gemini 3.5 Flash** as a second pass for *topic/theme understanding only* — never trust its timestamps.
-3. Build the cut-proposal layer on top of the normalized AssemblyAI JSON (Speaker A = interviewer/Lukas, Speaker B = interviewee).
+1. **Transcribe all 5 interviews with AssemblyAI `assemblyai-stt-3-7`** (`speech_models: ["assemblyai-stt-3-7"]`, `speaker_labels: true`).
+2. Optionally run **Gemini Helium** as a second pass for *topic/theme understanding only* — never trust its timestamps.
+3. Build the cut-proposal layer on top of the normalized AssemblyAI JSON (Speaker A = interviewer, Speaker B = interviewee).
 
 ---
 
 ## Reproducing this experiment
 
 ```bash
-cd experiment
 cp .env.example .env        # fill in keys
-bun run-all.sh              # batch 1: deepgram, assemblyai, whisper-diarization, whisperx, gpt-4o, parakeet
-bun run-batch2.sh           # batch 2: deepgram variants, assemblyai pro tiers, OR STT models, gemini
-bun compare.ts ../interview_03.transcription.json   # regenerate COMPARISON.md
+bun run-all.sh audio.wav    # batch 1: deepgram, assemblyai, whisper-diarization, whisperx, gpt-4o, parakeet
+bun run-batch2.sh audio.wav # batch 2: deepgram variants, assemblyai pro tiers, OR STT models, gemini
+bun compare.ts [whisperx-baseline.json]   # regenerate COMPARISON.md
 ```
 
 Per-provider raw API responses are saved in `out/<provider>.raw.json`; normalized outputs in `out/<provider>.json`. See `AGENTS.md` for full API details.

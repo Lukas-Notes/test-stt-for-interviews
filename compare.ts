@@ -31,8 +31,8 @@ if (!loaded.length) { console.error("nothing in ./out — run transcribe.ts firs
 const wc = (s: string) => (s.trim().match(/\S+/g) ?? []).length;
 const lastEnd = (t: T) => Math.max(0, ...t.segments.map((s) => s.end ?? 0), ...(t.words ?? []).map((w) => w.end ?? 0));
 
-let md = `# Transcription comparison — \`${loaded[0]?.segments && process.argv[2]?.split("/").pop()}\`\n\n`;
-md += `Audio: one street interview.\n\n`;
+let md = `# Transcription comparison\n\n`;
+md += `Audio: ${loaded[0]?.audio?.split("/").pop() ?? "?"}.\n\n`;
 md += `## Scorecard\n\n`;
 md += `| Provider | Model | Words | Speakers | Word ts | Seg ts | Cutting? | Segs | Wall |\n`;
 md += `|---|---|--:|--:|:--:|:--:|:--:|--:|--:|\n`;

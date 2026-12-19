@@ -1,11 +1,11 @@
 #!/bin/bash
-# Run all 6 providers in parallel against _0003_D (the longest interview, ~7:26).
+# Run all 6 providers in parallel against one audio file. Usage: bun run-all.sh <audio> [whisperx-baseline.json]
 # Then compare. Run from the experiment/ dir or the parent folder — both work.
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-AUDIO="$SCRIPT_DIR/../backup wav/interview_03.WAV"
-WHISPERX_BASELINE="$SCRIPT_DIR/../interview_03.transcription.json"
+AUDIO="$(cd "$(dirname "${1:?usage: $0 <audio> [whisperx-baseline.json]}")" && pwd)/$(basename "$1")"
+WHISPERX_BASELINE="${2:-}"
 
 cd "$SCRIPT_DIR"
 mkdir -p out
@@ -14,7 +14,7 @@ echo "🎙  Running 6 providers in parallel on $(basename "$AUDIO") ($(du -h "$A
 echo "Logs → out/<provider>.log"
 echo ""
 
-providers=(deepgram assemblyai whisper-diarization whisperx gpt-4o parakeet)
+providers=(deepgram-nova3 assemblyai whisper-diarization whisperx gpt-4o parakeet)
 pids=()
 
 for p in "${providers[@]}"; do

@@ -1,6 +1,6 @@
 # Transcription comparison
 
-Audio: one 7:26 street interview (interviewer + two interviewees).
+Audio: one 7:28 street interview (interviewer + two interviewees). Rows up to `mai` are from June 2026; the rows marked (Dec) are the December 2026 refresh.
 
 Transcript samples are not published, to protect the interviewees' privacy.
 
@@ -20,3 +20,11 @@ Transcript samples are not published, to protect the interviewees' privacy.
 | gemini | google/gemini-3.5-flash | 1190 | 2 | ❌ | ✅ | ✅ | 117 | 68.4s |
 | deepgram-nova3 | nova-3 | 235 | 1 | ✅ | ✅ | ✅ | 23 | 49.3s |
 | mai | microsoft/mai-transcribe-1.5 | 654 | — | ❌ | ❌ | ❌ text only | 1 | 43.9s |
+| assemblyai-37 (Dec) | assemblyai-stt-3-7 | 1025 | 5 (interviewer + both interviewees on one label; 3 ghost labels, 29 words) | ✅ | ✅ | ✅ | 73 | 10.7s |
+| assemblyai-35pro (Dec) | universal-3-5-pro | 914 | 4 (same pattern; 2 ghost labels) | ✅ | ✅ | ✅ | 69 | 14.2s |
+| assemblyai:universal-3-pro (Dec) | universal-3-pro | 1096 | 5 (same pattern; 3 ghost labels) | ✅ | ✅ | ✅ | 67 | 13.1s |
+| assemblyai:universal-2 (Dec) | universal-2 | 646 | 4 | ✅ | ✅ | ✅ | 38 | 13.4s |
+| or-aai-36pro (Dec) | assemblyai/universal-3-6-pro (OpenRouter) | 1073 | — | ✅ | ❌ | ✅ | 1 | 7.4s |
+| or-nova3 (Dec) | deepgram/nova-3 (OpenRouter) | 725 | 3 | ✅ | ✅ | ✅ | 117 | 8.4s |
+| gemini-helium (Dec) | google/gemini-helium (OpenRouter) | 1017 | 4 (interviewer + two interviewee labels; 1 ghost label, 3 words) | ❌ | ✅ | ⚠️ | 126 | 84.4s |
+| helium-antigravity (Dec) | gemini-helium inside Antigravity agent | 1123 | 3 | ❌ | ✅ | ❌ | 128 | 108s |
