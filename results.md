@@ -41,6 +41,24 @@ Re-run on 2026-12-19 on the same clip, as a 44.1 kHz mono WAV (AssemblyAI direct
 - **Gemini Helium mostly stopped inventing.** 79 of its 91 segments of four or more words share at least 60% of their words with what AssemblyAI heard within 30s. Where its first three words could be matched (60 of 126 segments), starts land within 0.6s 90% of the time. Still no word timestamps.
 - **An Antigravity agent "listening" with Helium is not native audio.** Its `read_file` turns audio into a 1-second-timestamped text stream first, and the agent guesses speakers from context. Worst drift was 163s.
 
+### Top of the public ranking, on this clip
+
+All through OpenRouter, so one key covers them (no sign-up per vendor). Alibaba Fun-ASR (#1 on Artificial Analysis) and ElevenLabs Scribe v3 (#2) are not on OpenRouter; Scribe v2 (#8) stands in.
+
+| Model (AA rank) | Words | Speakers (words per label) | Word ts | Wall | $/hr (actual) |
+|---|--:|---|:--:|--:|--:|
+| ElevenLabs Scribe v2 (#8) | 1,339 | 744 / 508 / 67 / 18 / 2 | ✅ | 19.3s | $0.22 |
+| Microsoft MAI-Transcribe 2.5 (#3) | 1,242 | 700 / 543 / 74 / 31 / 27 | ✅ | 10s | $0.10 |
+| Mistral Voxtral Small Transcribe 3 (#4) | 1,388 | no diarization | ❌ segments only | 21.2s | $0.24 |
+| Mistral Voxtral Mini Transcribe 3 (#7) | 1,354 | no diarization | ❌ segments only | 18.8s | $0.21 |
+| xAI Grok STT 2.0 (#10) | 615 | no diarization | ✅ | 8s | $0.10 |
+
+- **The leaderboard models hear 20-35% more words than AssemblyAI 3-7** (1,240-1,390 vs 1,025), close to the 1,310-1,330 that Whisper-based models produced in June. Either AssemblyAI drops quiet interviewee speech, or these models add words. Scribe v2 puts about 590 words on interviewee labels vs AssemblyAI's 352.
+- **Scribe v2 and MAI-Transcribe 2.5 are the only ones that give word timestamps and speaker labels** besides AssemblyAI and Deepgram, so they are the real challengers for cutting. Which label is the interviewer was not checked by ear.
+- **The models fall into two camps.** The leaderboard models (Scribe, MAI, Voxtral) agree with each other more (42-51% disagreement) than with AssemblyAI (45-65%). AssemblyAI, Gemini Helium and Deepgram form the other camp. Only a hand-checked reference can say which camp is right.
+- **Voxtral 3 gives no word timestamps** through OpenRouter (it returns a 400 and asks for segments), so it can't drive frame-precise cuts.
+- **Grok STT 2.0 heard the fewest words** (615) and has no diarization.
+
 ### How much they agree
 
 `bun agreement.ts <reference> <others...>` gives word-level disagreement between transcripts. Against `assemblyai-stt-3-7`: 3-5-pro 34.6%, 3-pro 36.4%, 3-6-pro 40.4%, Gemini Helium 44.1%, universal-2 46.1%, nova-3 47.9%. **The models disagree on a third to half of the words**: this is noisy street audio with two people talking over each other. These numbers rank agreement, not accuracy. An accuracy ranking needs a hand-corrected reference for at least part of the clip.

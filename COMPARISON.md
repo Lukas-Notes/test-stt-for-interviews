@@ -28,3 +28,8 @@ Transcript samples are not published, to protect the interviewees' privacy.
 | or-nova3 (Dec) | deepgram/nova-3 (OpenRouter) | 725 | 3 | ✅ | ✅ | ✅ | 117 | 8.4s |
 | gemini-helium (Dec) | google/gemini-helium (OpenRouter) | 1017 | 4 (interviewer + two interviewee labels; 1 ghost label, 3 words) | ❌ | ✅ | ⚠️ | 126 | 84.4s |
 | helium-antigravity (Dec) | gemini-helium inside Antigravity agent | 1123 | 3 | ❌ | ✅ | ❌ | 128 | 108s |
+| ord:elevenlabs/scribe-v2 (Dec) | elevenlabs/scribe-v2 (OpenRouter) | 1339 | 5 | ✅ | ❌ | ✅ | 1 | 19.3s |
+| ord:microsoft/mai-transcribe-2.5 (Dec) | microsoft/mai-transcribe-2.5 (OpenRouter) | 1242 | 5 | ✅ | ✅ | ✅ | 138 | 10s |
+| ors:mistralai/voxtral-small-transcribe-3-0 (Dec) | mistralai/voxtral-small-transcribe-3-0 (OpenRouter) | 1388 | — | ❌ | ✅ | ✅ | 273 | 21.2s |
+| ors:mistralai/voxtral-mini-transcribe-3-0 (Dec) | mistralai/voxtral-mini-transcribe-3-0 (OpenRouter) | 1354 | — | ❌ | ✅ | ✅ | 254 | 18.8s |
+| or:x-ai/grok-stt-2.0 (Dec) | x-ai/grok-stt-2.0 (OpenRouter) | 615 | — | ✅ | ❌ | ✅ | 1 | 8s |

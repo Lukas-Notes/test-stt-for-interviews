@@ -6,6 +6,7 @@
 //   assemblyai-37 | assemblyai:<model id> | assemblyai | assemblyai-35pro | assemblyai-3pro   (3-5-pro and 3-pro deprecated 2026-11-17)
 //   whisper-diarization | whisperx | parakeet          (Replicate)
 //   chirp3 | voxtral | mai                             (OpenRouter STT — text only, no timestamps)
+//   or:<model id> | ord:<model id> (with diarize)    (any OpenRouter STT model, verbose_json)
 //   or-nova3 | or-aai-36pro                            (OpenRouter STT, verbose_json — timestamps; nova-3 also diarizes)
 //   gemini | gemini-helium                              (OpenRouter chat completions — timestamps via LLM)
 //   gpt-4o                                             (Replicate — text only)
@@ -54,6 +55,9 @@ else if (provider === "whisper-diarization") result = await replicateRun("thomas
 else if (provider === "whisperx")          result = await replicateRun("victor-upmeet/whisperx", whisperxExtra());
 else if (provider === "gpt-4o")            result = await replicateRun("openai/gpt-4o-transcribe");
 else if (provider === "parakeet")          result = await replicateRun("nvidia/parakeet-rnnt-1.1b");
+else if (provider.startsWith("or:"))      result = await orStt(provider.slice(3), { response_format: "verbose_json", timestamp_granularities: ["word", "segment"], multipart: true }); // any OpenRouter STT model id
+else if (provider.startsWith("ors:"))     result = await orStt(provider.slice(4), { response_format: "verbose_json", timestamp_granularities: ["segment"], multipart: true }); // segment timestamps only (Voxtral)
+else if (provider.startsWith("ord:"))     result = await orStt(provider.slice(4), { response_format: "verbose_json", diarize: true, multipart: true }); // same, with diarization
 else if (provider === "or-nova3")          result = await orStt("deepgram/nova-3", { response_format: "verbose_json", diarize: true, multipart: true });
 else if (provider === "or-aai-36pro")      result = await orStt("assemblyai/universal-3-6-pro", { response_format: "verbose_json", timestamp_granularities: ["word", "segment"] });
 else if (provider === "chirp3")            result = await orStt("google/chirp-3");

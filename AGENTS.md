@@ -214,7 +214,7 @@ bun convert-mp3.ts input.wav output.mp3   # → ffmpeg -i input.wav -ac 1 -b:a 1
 
 ## OpenRouter STT (Dec 2026)
 
-`POST /api/v1/audio/transcriptions` now returns `segments` and `words` with `response_format: "verbose_json"` (plus `timestamp_granularities` or `diarize: true` where the model supports them; check `GET /api/v1/audio/transcriptions/models/<model>`). Base64 JSON over ~10 MB is rejected for Deepgram (`does not support large audio inputs`): send multipart `file` instead (25 MB cap). Upstream times out after 60s per request. `or-nova3` and `or-aai-36pro` in `transcribe.ts` use this.
+`POST /api/v1/audio/transcriptions` now returns `segments` and `words` with `response_format: "verbose_json"` (plus `timestamp_granularities` or `diarize: true` where the model supports them; check `GET /api/v1/audio/transcriptions/models/<model>`). Base64 JSON over ~10 MB is rejected for Deepgram (`does not support large audio inputs`): send multipart `file` instead (25 MB cap). Upstream times out after 60s per request. `or-nova3` and `or-aai-36pro` in `transcribe.ts` use this, and so do the generic `or:<model>` (word + segment timestamps), `ord:<model>` (diarize) and `ors:<model>` (segments only: Voxtral 3 rejects word granularity). Model ids with `/` write to nested folders under `out/`.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Benchmark of 20+ speech-to-text setups (June and December 2026) for **AI-assisted video cutting** of short street interviews (English, mixed accents, clip-on wireless mic). Goal: accurate words + **word-level timestamps** + **speaker diarization**.
 
-**Winner (December 2026 refresh): AssemblyAI `assemblyai-stt-3-7`**: current flagship, word timestamps + diarization, 11s for a 7.5-min clip, $0.23/hr. See [results.md](results.md#december-2026-refresh) for every AssemblyAI model head to head, Deepgram via OpenRouter, Gemini Helium and the public ranking.
+**Pick (December 2026 refresh): AssemblyAI `assemblyai-stt-3-7`**: word timestamps + diarization, 11s for a 7.5-min clip, $0.23/hr. **Challengers:** ElevenLabs Scribe v2 and Microsoft MAI-Transcribe 2.5 also diarize with word timestamps and hear 20-30% more words; which is more accurate needs a hand-checked reference. Details in [results.md](results.md#december-2026-refresh).
 
 📄 [results.md](results.md) — full findings · [AGENTS.md](AGENTS.md) — API how-to & gotchas
 
@@ -16,6 +16,10 @@ Benchmark of 20+ speech-to-text setups (June and December 2026) for **AI-assiste
 | AssemblyAI universal-3-6-pro (Dec, OpenRouter) | ❌ | ✅ | no diarization in async | ~$0.30 | ⚠️ |
 | AssemblyAI universal-2 (Dec) | 2 ✅ | ✅ | misses most interviewee speech | $0.17 | ✗ |
 | Deepgram nova-3 (Dec, OpenRouter) | 3 ✅ | ✅ | fewest words (725) | ~$0.26 | ⚠️ |
+| ElevenLabs Scribe v2 (Dec, OpenRouter) | ✅ | ✅ | 30% more words than 3-7; challenger | $0.22 | ✅ to verify |
+| MAI-Transcribe 2.5 (Dec, OpenRouter) | ✅ | ✅ | 21% more words than 3-7; challenger | $0.10 | ✅ to verify |
+| Voxtral Small / Mini Transcribe 3 (Dec, OpenRouter) | ❌ | ❌ | most words, segment timestamps only | $0.21-0.24 | ⚠️ |
+| Grok STT 2.0 (Dec, OpenRouter) | ❌ | ✅ | fewest words (615) | $0.10 | ✗ |
 | Gemini Helium (Dec, OpenRouter) | 3 | ❌ | timestamps mostly real now | ~$0.40+ (est.) | ⚠️ content only |
 | Gemini Helium as Antigravity agent (Dec) | 3 (guessed) | ❌ | worst drift 163s | n/a | ✗ |
 | Gemini 3.5 Flash | 2 ✅ | ❌ | timestamps **hallucinated** | $0.29 | ⚠️ content only |

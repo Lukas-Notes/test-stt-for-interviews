@@ -11,7 +11,7 @@ cd "$SCRIPT_DIR"
 mkdir -p out
 
 # New providers in batch 2
-providers=(assemblyai-37 assemblyai-35pro assemblyai:universal-3-pro assemblyai:universal-2 or-aai-36pro or-nova3 gemini-helium)
+providers=(assemblyai-37 assemblyai-35pro assemblyai:universal-3-pro assemblyai:universal-2 or-aai-36pro or-nova3 gemini-helium ord:elevenlabs/scribe-v2 ord:microsoft/mai-transcribe-2.5 ors:mistralai/voxtral-small-transcribe-3-0 ors:mistralai/voxtral-mini-transcribe-3-0 or:x-ai/grok-stt-2.0)
 
 echo "🎙  Batch 2 — ${#providers[@]} providers in parallel on $(basename "$AUDIO")"
 echo "OR STT models (chirp3, voxtral, mai) return text-only — no timestamps."
@@ -24,6 +24,7 @@ for p in "${providers[@]}"; do
     continue
   fi
   echo "  → starting $p"
+  mkdir -p "$(dirname "out/$p.log")"
   bun transcribe.ts "$p" "$AUDIO" >"out/$p.log" 2>&1 &
   pids+=($!)
 done
