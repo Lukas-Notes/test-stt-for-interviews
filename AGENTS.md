@@ -15,6 +15,7 @@ The harness:
 - `compare.ts` — folds all `out/*.json` into a scorecard → `COMPARISON.md`.
 - `agreement.ts` — word-level disagreement (WER) between transcripts in `out/`. Agreement, not accuracy. Tags like `[laughs]` are stripped before counting.
 - `reference.ts` — accuracy against a hand-made reference. `bun reference.ts [audio] [startSec]` serves a local page (audio + transcripts side by side) and saves what you type to `out/reference.json`; `bun reference.ts score` scores every model against it. A reference typed as key words favours the model that writes least: type every spoken word.
+- Score a model on fresh runs, never on the run the reference was typed over: that run scored 2.9% here and four later runs of the same model 7.8-9.4%. Models that return different text per run (Scribe) need more than one run.
 - `consensus.ts` — no reference? Let 3+ models vote: per model, words it missed that two others heard, and words only it heard.
 - `ai-reference.ts` — asks audio-capable LLMs on OpenRouter for a listening transcript of a clip; the page shows them as extra columns.
 - `ZDR=1` on `transcribe.ts` sends `provider: {"zdr": true}` to OpenRouter, so the request only routes to zero-data-retention endpoints. In multipart it must be a JSON string (`provider={"zdr":true}`); the bracket form `provider[zdr]=true` is silently ignored.
