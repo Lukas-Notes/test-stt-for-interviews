@@ -2,6 +2,8 @@
 
 Audio: one 7:28 street interview (interviewer + two interviewees). Rows up to `mai` are from June 2026; the rows marked (Dec) are the December 2026 refresh.
 
+The December rows used the camera's noisy backup audio track, not the mic track. `Words` counts whitespace-separated tokens in the text (MAI-Transcribe 2.5 returns 1,375 word entries for these 1,242 tokens). `Cutting?` only says whether timestamps came back. The verdicts are in [results.md](results.md).
+
 Transcript samples are not published, to protect the interviewees' privacy.
 
 ## Scorecard

@@ -1,12 +1,40 @@
 # Transcription Model Shootout
 
-Benchmark of 20+ speech-to-text setups (June and December 2026) for **AI-assisted video cutting** of short street interviews (English, mixed accents, clip-on wireless mic). Goal: accurate words + **word-level timestamps** + **speaker diarization**.
+I film short street interviews and cut them into clips with AI help. To cut cleanly, I need a transcript with accurate words, a timestamp on every word, and a label for who is speaking (diarization). This repo is my benchmark of 20+ speech-to-text setups from June and December 2026.
 
-**Pick (December 2026 refresh): ElevenLabs Scribe v2** via OpenRouter ($0.22/hr) returns word timestamps, speaker labels and sound tags like `[laughs]`. On a hand-checked minute of the real mic track, it missed 1 of 245 spoken words. AssemblyAI `assemblyai-stt-3-7` ($0.23/hr) missed 46 and Microsoft MAI-Transcribe 2.5 ($0.10/hr) missed 28. Caveat: this is one minute, and the reference started from Scribe's text. Details in [results.md](results.md#hand-checked-reference-on-the-real-mic-track).
+## The answer
 
-📄 [results.md](results.md) — full findings · [AGENTS.md](AGENTS.md) — API how-to & gotchas
+**Pick: ElevenLabs Scribe v2** through OpenRouter ($0.22/hr, zero-data-retention endpoint available). It returns word timestamps, speaker labels, and sound tags like `[laughs]`. On a hand-checked minute of the real mic track, it missed 1 of 245 spoken words (2.9% word error rate, or WER).
+
+- **Budget option:** Microsoft MAI-Transcribe 2.5 through OpenRouter ($0.10/hr, zero-data-retention endpoint available). It missed 28 of 245 words (16.3% WER).
+- **Fallback:** AssemblyAI `assemblyai-stt-3-7` ($0.23/hr). It missed 46 of 245 words (23.7% WER). I still use it for everything outside video editing.
+
+**Honest limits:** The hand check covers one minute of one interview. The full verbatim reference started from Scribe's own text, which flatters its 2.9% WER. Scribe also gives slightly different text on each run: three later runs of the same mic track scored 9.0%, 7.8% and 9.4% on that minute, still ahead of the other two. Speaker labels were not hand-checked.
+
+Full findings live in [results.md](results.md) (jump straight to the [hand-checked mic test](results.md#hand-checked-reference-on-the-real-mic-track)). API details and gotchas live in [AGENTS.md](AGENTS.md).
+
+## How I got here
+
+- **June 2026 (2026-06-27):** I tested 14 speech-to-text models on one 7:28 street interview and picked AssemblyAI `universal-3-5-pro`.
+- **December 2026 (2026-12-19 to 2026-12-20):** I was writing a blog post about how I edit street interviews with AI and wanted to link this repo. Before linking it, I checked whether the June result still held. That check turned into a full refresh over two days:
+  1. **Re-ran AssemblyAI.** `assemblyai-stt-3-7` is the new flagship, and the June winner (`universal-3-5-pro`) is deprecated.
+  2. **Tested the top of the public ranking.** I ran the top models from the Artificial Analysis ranking that OpenRouter offers, so one API key covered every vendor. The models disagreed with each other on a third to half of the words.
+  3. **Built a local listening page.** To find out who was right, I built `reference.ts` so I could listen to one minute and type what was really said.
+  4. **Found the wrong audio track.** While listening, I realised the test audio was the camera's noisy backup track. The video file also holds the real clip-on wireless mic track. On the mic track, disagreement between models dropped from 45-65% to 8-20%.
+  5. **Checked the minute twice.** My first hand reference only wrote down the key words. Against it, AssemblyAI looked best (13.9% WER, Scribe 34.5%). Listening again on good earphones, I found Scribe's "extra" words were really spoken. A second, full verbatim reference flipped the ranking: Scribe v2 2.9%, MAI-Transcribe 2.5 16.3%, AssemblyAI 23.7%.
+  6. **Cross-checked on two more interviews.** A vote between four models on two more interviews showed the same order.
+  7. **Tested Scribe v3.** Scribe v3 exists (released 2026-11-10), but on 2026-12-20 OpenRouter only had the realtime `scribe-v3-live`. Streaming the test minute to it gave 14.3% WER and no speaker labels, so it does not replace batch Scribe v2.
+
+## What I learned
+
+- **Use the real mic track.** The camera's noisy backup track drove 45-65% disagreement between models. Switching to the real clip-on mic track dropped disagreement to 8-20%.
+- **A key-words reference is biased.** Writing down only the main words rewards the model that writes the least. For video cutting, a missed sentence looks like silence and puts a cut in the middle of speech.
+- **Models that agree are not proof.** Agreement scores and model votes measure consensus, not truth. Only listening closely on good earphones showed which words were really spoken.
+- **Check zero data retention.** Both Scribe v2 and MAI-Transcribe 2.5 have zero-data-retention endpoints on OpenRouter (`ZDR=1`), so you can enforce it per request.
 
 ## Scorecard
+
+The first 12 rows (marked `Dec`) are from the December 2026 refresh. The last 8 rows are from June 2026, kept as written.
 
 | Model | Speakers | Word ts | Quality | $/hr | Cutting-ready |
 |---|:---:|:---:|---|--:|:---:|
@@ -31,26 +59,43 @@ Benchmark of 20+ speech-to-text setups (June and December 2026) for **AI-assiste
 | Google Chirp-3 (OpenRouter) | — | — | provider HTTP 400 | — | ✗ |
 | Parakeet (Replicate) | — | — | crashes on 48kHz stereo | — | ✗ |
 
-All 5 project interviews (~28 min total) cost **~$0.11** with AssemblyAI. Test audio and transcripts are not published, to protect the interviewees' privacy.
+All 5 project interviews (~28 min total) cost **~$0.11** with AssemblyAI. Test audio and transcripts are not in this repo, to protect the people interviewed.
 
-## Run it
+## What is in this repo
 
-Requires [Bun](https://bun.sh) and ffmpeg (`brew install ffmpeg` — needed for the OpenRouter MP3 path).
+June's numbers are kept as they were written in June.
+
+- [`README.md`](README.md) - summary, pick, and timeline of the experiment.
+- [`results.md`](results.md) - full December 2026 and June 2026 findings, tables, and notes.
+- [`AGENTS.md`](AGENTS.md) - API reference, request shapes, and gotchas found while calling each provider.
+- [`COMPARISON.md`](COMPARISON.md) - raw scorecard generated by `compare.ts`.
+- [`transcribe.ts`](transcribe.ts) - runs one audio file against any supported provider and saves normalized JSON plus the raw response in `out/`.
+- [`reference.ts`](reference.ts) - serves a local listening page to type a one-minute reference transcript and scores every model against it.
+- [`ai-reference.ts`](ai-reference.ts) - asks audio-capable LLMs on OpenRouter for a verbatim transcript to display alongside models in `reference.ts`.
+- [`consensus.ts`](consensus.ts) - lets three or more models vote to count words each model missed or heard alone.
+- [`agreement.ts`](agreement.ts) - computes word-level disagreement (WER) between transcripts in `out/`.
+- [`live.ts`](live.ts) - streams a recorded file at real-time pace to a realtime speech model on OpenRouter (used to test `scribe-v3-live`).
+- [`compare.ts`](compare.ts) - combines normalized JSON files in `out/` into `COMPARISON.md`.
+- [`convert-mp3.ts`](convert-mp3.ts) - converts WAV to 192 kbps mono MP3 with ffmpeg for OpenRouter.
+- [`run-all.sh`](run-all.sh) - runs batch 1 providers in parallel, then builds `COMPARISON.md`.
+- [`run-batch2.sh`](run-batch2.sh) - runs batch 2 providers in parallel, then builds `COMPARISON.md`.
+
+## Run it yourself
+
+Requires [Bun](https://bun.sh) and ffmpeg (`brew install ffmpeg`, needed for the OpenRouter MP3 path).
 
 ```bash
 cp .env.example .env     # add API keys
+bun transcribe.ts ord:elevenlabs/scribe-v2 audio.wav   # just the winner (needs OPENROUTER_API_KEY)
 bun run-all.sh audio.wav     # batch 1
 bun run-batch2.sh audio.wav  # batch 2 + comparison
-bun transcribe.ts ord:elevenlabs/scribe-v2 audio.wav   # just the winner (needs OPENROUTER_API_KEY)
 ```
 
 Outputs: normalized `out/<provider>.json`, raw `out/<provider>.raw.json`, scorecard `COMPARISON.md`.
 
----
+### Using AssemblyAI `assemblyai-stt-3-7` (quickstart)
 
-## Using AssemblyAI `assemblyai-stt-3-7` (quickstart)
-
-Async REST: upload → submit → poll. Auth header is `authorization: <KEY>` (lowercase, no "Bearer"). **Times in the response are milliseconds.**
+For direct AssemblyAI runs, or API details for any other provider, see [AGENTS.md](AGENTS.md). AssemblyAI uses async REST: upload, submit, then poll. Auth header is `authorization: <KEY>` (lowercase, no "Bearer"). **Times in the response are milliseconds.**
 
 ```bash
 # 1. upload (raw bytes)

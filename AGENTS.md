@@ -19,6 +19,7 @@ The harness:
 - `ai-reference.ts` — asks audio-capable LLMs on OpenRouter for a listening transcript of a clip; the page shows them as extra columns.
 - `ZDR=1` on `transcribe.ts` sends `provider: {"zdr": true}` to OpenRouter, so the request only routes to zero-data-retention endpoints. In multipart it must be a JSON string (`provider={"zdr":true}`); the bracket form `provider[zdr]=true` is silently ignored.
 - `OUT_DIR=<dir>` on any of these keeps runs on another audio track apart (the mic-track runs live in `out/mic`).
+- `live.ts` — streams a recorded file to a realtime model on OpenRouter (`wss://openrouter.ai/api/alpha/realtime`). Used for `elevenlabs/scribe-v3-live`: word timestamps, no speaker labels.
 - `convert-mp3.ts` — WAV → MP3 192 kbps (needed for OpenRouter, which wants base64 audio).
 - `run-all.sh <audio>`, `run-batch2.sh <audio>` — run providers in parallel, then compare.
 
@@ -68,7 +69,7 @@ Raw responses are always saved to `out/<provider>.raw.json` so nothing is lost i
 
 ## Provider playbook
 
-### AssemblyAI ⭐ (the chosen one)
+### AssemblyAI (June's pick, now the fallback)
 
 REST, async (submit → poll). Direct file upload, no base64 needed.
 
@@ -163,7 +164,7 @@ Content-Type: application/json
 Response: `{ text, usage: { seconds, cost, ... } }`.
 
 **GOTCHAS:**
-- **Text only. No timestamps, no diarization, ever.** The endpoint schema has no `include`/`timestamp_granularity` params and the response has no segments/words. Fine for accuracy spot-checks; useless for cutting.
+- **June 2026, out of date (see [OpenRouter STT (Dec 2026)](#openrouter-stt-dec-2026)): text only, no timestamps, no diarization.** The endpoint schema has no `include`/`timestamp_granularity` params and the response has no segments/words. Fine for accuracy spot-checks; useless for cutting.
 - `input_audio.data` must be **raw base64**, not a `data:` URI.
 - `usage.cost` gives the **actual** USD charged — handy ground truth. Observed: Voxtral $0.18/hr, MAI $0.36/hr.
 - `google/chirp-3` returned **HTTP 400 "Provider returned 400"** for every request (even with a tiny valid WAV). Provider-side issue; couldn't get a transcript.
@@ -233,4 +234,4 @@ The audio and transcripts are not in this repo, to protect the interviewees' pri
 
 ## Next step (not yet built)
 
-Transcribe all 5 with AssemblyAI `assemblyai-stt-3-7`, then build a cut-proposal layer that reads the diarized JSON and uses an LLM to suggest clips (topic clusters, hooks, clean endings). Gemini can ride along as a content-understanding pass — timestamps from AssemblyAI, themes from Gemini.
+Transcribe all 5 mic tracks with ElevenLabs Scribe v2 (AssemblyAI `assemblyai-stt-3-7` as the fallback), then build a cut-proposal layer that reads the diarized JSON and uses an LLM to suggest clips (topic clusters, hooks, clean endings). Gemini can ride along as a content-understanding pass — timestamps from the transcript, themes from Gemini.
