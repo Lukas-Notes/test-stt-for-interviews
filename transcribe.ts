@@ -137,10 +137,12 @@ async function orStt(model: string, extra: Record<string, any> = {}) {
   const mp3 = await getMp3();
   // Some providers (Deepgram) reject base64 JSON for long audio; multipart allows up to 25 MB.
   const multipart = !!extra.multipart; delete extra.multipart;
+  // ZDR=1: only route to zero-data-retention endpoints (the request fails if the model has none).
+  if (process.env.ZDR) extra.provider = { zdr: true };
   const form = new FormData();
   if (multipart) {
     form.append("model", model); form.append("language", "en"); form.append("file", new Blob([mp3], { type: "audio/mpeg" }), "audio.mp3");
-    for (const [k, v] of Object.entries(extra)) for (const x of [v].flat()) form.append(Array.isArray(v) ? `${k}[]` : k, String(x));
+    for (const [k, v] of Object.entries(extra)) for (const x of [v].flat()) form.append(Array.isArray(v) ? `${k}[]` : k, typeof x === "object" ? JSON.stringify(x) : String(x));
   }
   const r = await fetch("https://openrouter.ai/api/v1/audio/transcriptions", {
     method: "POST",

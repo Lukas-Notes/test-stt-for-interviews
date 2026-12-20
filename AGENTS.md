@@ -15,7 +15,9 @@ The harness:
 - `compare.ts` — folds all `out/*.json` into a scorecard → `COMPARISON.md`.
 - `agreement.ts` — word-level disagreement (WER) between transcripts in `out/`. Agreement, not accuracy. Tags like `[laughs]` are stripped before counting.
 - `reference.ts` — accuracy against a hand-made reference. `bun reference.ts [audio] [startSec]` serves a local page (audio + transcripts side by side) and saves what you type to `out/reference.json`; `bun reference.ts score` scores every model against it. A reference typed as key words favours the model that writes least: type every spoken word.
+- `consensus.ts` — no reference? Let 3+ models vote: per model, words it missed that two others heard, and words only it heard.
 - `ai-reference.ts` — asks audio-capable LLMs on OpenRouter for a listening transcript of a clip; the page shows them as extra columns.
+- `ZDR=1` on `transcribe.ts` sends `provider: {"zdr": true}` to OpenRouter, so the request only routes to zero-data-retention endpoints. In multipart it must be a JSON string (`provider={"zdr":true}`); the bracket form `provider[zdr]=true` is silently ignored.
 - `OUT_DIR=<dir>` on any of these keeps runs on another audio track apart (the mic-track runs live in `out/mic`).
 - `convert-mp3.ts` — WAV → MP3 192 kbps (needed for OpenRouter, which wants base64 audio).
 - `run-all.sh <audio>`, `run-batch2.sh <audio>` — run providers in parallel, then compare.

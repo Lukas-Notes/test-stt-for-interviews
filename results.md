@@ -96,8 +96,25 @@ The interviewer hand-checked the most disputed minute (3:10-4:10) twice. Scores 
 - **Completeness matters for cutting.** A key-words reference rewards the model that writes the least. A missed sentence looks like silence, so a cut can land in the middle of speech.
 - **Timings and sound tags.** Scribe's word start times match AssemblyAI's within about 0.05 s (median, 1,153 matched points across the clip), usable for cuts. It also emits sound tags like `[laughs]` (7 in this minute), helping choose cuts.
 - **Limits.** Reference B started from Scribe's text, flattering its 2.9% WER. The fair signal is what other models miss. This is one minute of one interview. Speaker labels were not hand-checked (in this minute Scribe put 32 words on the third speaker, AssemblyAI 17).
-- **Scribe v3.** Released 2026-11-10. ElevenLabs claims 27% fewer word errors than v2. It was not on OpenRouter on 2026-12-20, and not listed on fal or Replicate, so it is untested here.
+- **Scribe v3.** Released 2026-11-10. ElevenLabs claims 27% fewer word errors than v2. On 2026-12-20 OpenRouter only had the realtime `scribe-v3-live`, not the batch model, and fal and Replicate did not list it, so it is untested here.
+- **Zero data retention.** Scribe v2 and MAI-Transcribe 2.5 both have zero-data-retention endpoints on OpenRouter. `ZDR=1 bun transcribe.ts ...` only routes to those and fails if the model has none (checked: Scribe v2 runs, Grok STT 2.0 is refused).
 - **Reproduce.** `bun reference.ts <audio> [start]` serves a local page with audio and transcripts side by side and saves the typed reference. `bun reference.ts score` scores every model against it. `bun ai-reference.ts <clip> <model>` asks an audio-capable LLM for a listening transcript.
+
+### Model vote on two more interviews
+
+The pattern holds on all three interviews. Four models transcribed each mic track, with no hand-made reference. `consensus.ts` then counts words / missed / solo per model, with fillers like "uh" removed. Missed = words another model heard and a third confirmed, that this model lacks. Solo = words no other model heard.
+
+| Model | Interview 1 (3:41) | Interview 3 (7:28) | Interview 5 (5:59) |
+| --- | ---: | ---: | ---: |
+| AssemblyAI `assemblyai-stt-3-7` | 604 / 36 / 11 | 1,394 / 74 / 15 | 1,049 / 39 / 3 |
+| ElevenLabs Scribe v2 | 646 / 13 / 30 | 1,566 / 41 / 151 | 1,119 / 13 / 47 |
+| Microsoft MAI-Transcribe 2.5 | 624 / 14 / 10 | 1,445 / 26 / 18 | 1,085 / 9 / 8 |
+| Mistral Voxtral Small Transcribe 3 | 585 / 52 / 11 | 1,372 / 114 / 30 | 1,011 / 84 / 9 |
+
+- **AssemblyAI trails Scribe.** On interviews 1 and 5 it misses about three times as many confirmed words (36 vs 13, 39 vs 13). On interview 3 it is 74 vs 41.
+- **MAI keeps up with Scribe.** MAI-Transcribe 2.5 misses as few confirmed words as Scribe at $0.10/hr against $0.22/hr.
+- **Scribe leads on solo words.** A vote cannot verify them. In interview 3's hand-checked minute, all but 3 were real speech.
+- **Votes measure agreement, not truth.** Spelling differences ("gonna" vs "going to") count as misses. Small gaps are noise.
 
 ## June 2026 scorecard (all 14 models attempted)
 
