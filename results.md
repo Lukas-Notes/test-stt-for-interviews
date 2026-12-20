@@ -97,7 +97,7 @@ The interviewer hand-checked the most disputed minute (3:10-4:10) twice. Scores 
 - **Timings and sound tags.** Scribe's word start times match AssemblyAI's within about 0.05 s (median, 1,153 matched points across the clip), usable for cuts. It also emits sound tags like `[laughs]` (7 in this minute), helping choose cuts.
 - **Limits.** Reference B started from Scribe's text, flattering its 2.9% WER. The fair signal is what other models miss. This is one minute of one interview. Speaker labels were not hand-checked (in this minute Scribe put 32 words on the third speaker, AssemblyAI 17).
 - **Scribe v3.** Released 2026-11-10. ElevenLabs claims 27% fewer word errors than v2. On 2026-12-20 OpenRouter only had the realtime `scribe-v3-live`, not the batch model, and fal and Replicate did not list it, so it is untested here.
-- **Zero data retention.** Scribe v2 and MAI-Transcribe 2.5 both have zero-data-retention endpoints on OpenRouter. `ZDR=1 bun transcribe.ts ...` only routes to those and fails if the model has none (checked: Scribe v2 runs, Grok STT 2.0 is refused).
+- **Zero data retention.** Scribe v2 and MAI-Transcribe 2.5 both have zero-data-retention endpoints on OpenRouter. `ZDR=1 bun transcribe.ts ...` only routes to those and fails if the model has none (checked: Scribe v2 and MAI-Transcribe 2.5 run, Grok STT 2.0 is refused).
 - **Reproduce.** `bun reference.ts <audio> [start]` serves a local page with audio and transcripts side by side and saves the typed reference. `bun reference.ts score` scores every model against it. `bun ai-reference.ts <clip> <model>` asks an audio-capable LLM for a listening transcript.
 
 ### Model vote on two more interviews

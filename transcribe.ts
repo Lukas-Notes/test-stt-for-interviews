@@ -157,6 +157,15 @@ async function orStt(model: string, extra: Record<string, any> = {}) {
   const segments: Seg[] = j.segments?.length ? j.segments.map((s: any) => ({ start: s.start, end: s.end, speaker: s.speaker ?? null, text: s.text.trim() }))
     : [{ start: 0, end: dur ?? 0, speaker: null, text }];
   const words: Word[] | null = j.words?.length ? j.words.map((w: any) => ({ start: w.start, end: w.end, speaker: w.speaker ?? null, word: w.word })) : null;
+  // Scribe returns one segment for the whole file: rebuild turns from the words (new speaker, or a sentence end).
+  if (words && segments.length <= 1) {
+    segments.length = 0;
+    for (const w of words) {
+      const last = segments.at(-1);
+      if (last && last.speaker === w.speaker && !/[.?!]$/.test(last.text)) { last.text += " " + w.word; last.end = w.end; }
+      else segments.push({ start: w.start, end: w.end, speaker: w.speaker, text: w.word });
+    }
+  }
   const speakers = new Set((words ?? segments).map((x) => x.speaker).filter((x) => x != null));
   return { provider, model, audio: audioPath, audio_duration: dur, num_speakers: speakers.size || null, text, segments, words, _raw: j };
 }
