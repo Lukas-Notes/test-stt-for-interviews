@@ -8,11 +8,11 @@
 
 ## Short version
 
-**Pick: ElevenLabs Scribe v2** via OpenRouter ($0.22/hr, zero-data-retention endpoint available). It returns word timestamps, speaker labels, and sound tags like `[laughs]`. On a hand-checked minute of the real mic track, it missed 1 of 245 spoken words (2.9% word error rate, or WER).
+**Pick: ElevenLabs Scribe v2** via OpenRouter ($0.22/hr, zero-data-retention endpoint available). It returns word timestamps, speaker labels, and sound tags like `[laughs]`. On a hand-checked minute of the real mic track, four fresh runs scored 7.8-9.4% word error rate (WER) and missed 4 to 9 of 245 spoken words.
 
 - **Budget option:** Microsoft MAI-Transcribe 2.5 via OpenRouter ($0.10/hr, zero-data-retention endpoint available). Missed 28 of 245 hand-checked words (16.3% WER).
 - **Fallback:** AssemblyAI `assemblyai-stt-3-7` ($0.23/hr). Missed 46 of 245 hand-checked words (23.7% WER). Still used for everything outside video editing.
-- **Limits:** The hand check covers one minute of one interview. Reference B started from Scribe's own text, which flatters its 2.9% WER. Scribe also varies between runs: three later runs of the same mic track scored 9.0%, 7.8% and 9.4% on that minute. Speaker labels were not hand-checked.
+- **Limits:** The hand check covers one minute of one interview. Reference B was typed over one Scribe run. That run scores 2.9%, which is too flattering to quote, and the reference still leans Scribe's way. Scribe varies between runs, and the other models were run once each. Speaker labels were not hand-checked.
 
 ## Timeline
 
@@ -107,7 +107,8 @@ The interviewer hand-checked the most disputed minute (3:10-4:10) twice. Scores 
 
 | Model | Ref A WER | Ref B WER | Ref B missed / extra / changed |
 | --- | ---: | ---: | ---: |
-| ElevenLabs Scribe v2 | 34.5% | 2.9% | 1 / 3 / 3 |
+| ElevenLabs Scribe v2, four later runs | - | 7.8-9.4% | 4-9 / 6-13 / 5-8 |
+| ElevenLabs Scribe v2, the run reference B was typed over | 34.5% | 2.9% | 1 / 3 / 3 |
 | Microsoft MAI-Transcribe 2.5 | 18.0% | 16.3% | 28 / 2 / 10 |
 | Gemini Carbon (LLM, no timestamps) | 39.2% | 22.0% | - |
 | AssemblyAI `assemblyai-stt-3-7` | 13.9% | 23.7% | 46 / 1 / 11 |
@@ -115,10 +116,10 @@ The interviewer hand-checked the most disputed minute (3:10-4:10) twice. Scores 
 - **Why the ranking flipped.** Against reference A, Scribe missed only 1 of 194 words. Almost all its errors were 54 extra words. A second listen showed they were really spoken: whole sentences from the quieter second interviewee and overlapping speech. AssemblyAI had zero words Scribe lacked.
 - **Completeness matters for cutting.** A key-words reference rewards the model that writes the least. A missed sentence looks like silence, so a cut can land in the middle of speech.
 - **Timings and sound tags.** Scribe's word start times match AssemblyAI's within about 0.05 s (median, 1,153 matched points across the clip), usable for cuts. It also emits sound tags like `[laughs]` (7 in this minute), helping choose cuts.
-- **Limits.** Reference B started from Scribe's text, flattering its 2.9% WER. It is also Scribe's best case: three later runs of the same mic track scored 9.0%, 7.8% and 9.4% against reference B, and returned 3 or 4 speaker labels. That is still ahead of MAI (16.3%) and AssemblyAI (23.7%), which were run once each. The fair signal is what other models miss. This is one minute of one interview. Speaker labels were not hand-checked (in this minute Scribe put 32 words on the third speaker, AssemblyAI 17).
+- **Limits.** Reference B started from Scribe's text, flattering its 2.9% WER. So 2.9% is the reference's own seed, not a fair score. Four later runs of the same mic track scored 9.0%, 7.8%, 9.4% and 8.6% against reference B (missed 4, 6, 9 and 8 words) and returned 3 or 4 speaker labels. That is still ahead of MAI (16.3%) and AssemblyAI (23.7%), which were run once each. The fair signal is what other models miss. This is one minute of one interview. Speaker labels were not hand-checked (in this minute Scribe put 32 words on the third speaker, AssemblyAI 17).
 - **Speaker labels, checked by a listening model only.** Gemini 4 Neon listened to the whole mic track next to a fresh Scribe transcript. It flagged 5 of 361 speaker turns as given to the wrong label and 1 of 33 `[laughs]` tags as not a laugh. That is a second model's opinion, not a hand check: of its 3 word corrections inside the hand-checked minute, 2 matched the reference and 1 did not.
 - **Scribe v3.** Released 2026-11-10. ElevenLabs claims 27% fewer word errors than v2. On 2026-12-20 OpenRouter only had the realtime `scribe-v3-live`, not the batch model, and fal and Replicate did not list it, so batch v3 is untested here.
-- **Scribe v3 Live does not replace batch v2.** A recorded file can be streamed to it over a WebSocket (`bun live.ts <audio>`). On the hand-checked minute it wrote 230 words and scored 14.3% WER against reference B: better than MAI (16.3%) and AssemblyAI (23.7%), behind batch v2 (2.9%, on a reference that started from v2's text). It gave word timestamps but no speaker labels and no sound tags, and cutting needs speaker labels. Two runs at real-time pace gave the same score.
+- **Scribe v3 Live does not replace batch v2.** A recorded file can be streamed to it over a WebSocket (`bun live.ts <audio>`). On the hand-checked minute it wrote 230 words and scored 14.3% WER against reference B: better than MAI (16.3%) and AssemblyAI (23.7%), behind batch v2 (7.8-9.4% on fresh runs). It gave word timestamps but no speaker labels and no sound tags, and cutting needs speaker labels. Two runs at real-time pace gave the same score.
 - **Zero data retention.** Scribe v2 and MAI-Transcribe 2.5 both have zero-data-retention endpoints on OpenRouter. `ZDR=1 bun transcribe.ts ...` only routes to those and fails if the model has none (checked: Scribe v2 and MAI-Transcribe 2.5 run, Grok STT 2.0 is refused).
 - **Reproduce.** `bun reference.ts <audio> [start]` serves a local page with audio and transcripts side by side and saves the typed reference. `bun reference.ts score` scores every model against it. `bun ai-reference.ts <clip> <model>` asks an audio-capable LLM for a listening transcript.
 

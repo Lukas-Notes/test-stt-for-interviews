@@ -8,7 +8,7 @@ Working notes for an AI agent (or human) picking this project back up. Everythin
 
 ## What this is
 
-An experiment to find the best speech-to-text provider for AI-assisted video cutting of short street interviews (clip-on wireless mic, English with various European accents). The decision: **ElevenLabs Scribe v2 via OpenRouter** (`ord:elevenlabs/scribe-v2`), after a hand-checked minute on the real mic track on 2026-12-20. AssemblyAI `assemblyai-stt-3-7` is the runner-up (June pick `universal-3-5-pro` was deprecated 2026-11-17; it still ran on 2026-12-19). See `results.md` for the full comparison, `README.md` for the short version.
+An experiment to find the best speech-to-text provider for AI-assisted video cutting of short street interviews (clip-on wireless mic, English with various European accents). The decision: **ElevenLabs Scribe v2 via OpenRouter** (`ord:elevenlabs/scribe-v2`), after a hand-checked minute on the real mic track on 2026-12-20. Microsoft MAI-Transcribe 2.5 is the budget option and AssemblyAI `assemblyai-stt-3-7` the fallback (June pick `universal-3-5-pro` was deprecated 2026-11-17; it still ran on 2026-12-19). See `results.md` for the full comparison, `README.md` for the short version.
 
 The harness:
 - `transcribe.ts` — one Bun script, dispatches to any provider, writes a **normalized** JSON + the **raw** API response.

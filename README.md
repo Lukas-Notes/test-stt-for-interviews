@@ -4,12 +4,12 @@ I film short street interviews and cut them into clips with AI help. To cut clea
 
 ## The answer
 
-**Pick: ElevenLabs Scribe v2** through OpenRouter ($0.22/hr, zero-data-retention endpoint available). It returns word timestamps, speaker labels, and sound tags like `[laughs]`. On a hand-checked minute of the real mic track, it missed 1 of 245 spoken words (2.9% word error rate, or WER).
+**Pick: ElevenLabs Scribe v2** through OpenRouter ($0.22/hr, zero-data-retention endpoint available). It returns word timestamps, speaker labels, and sound tags like `[laughs]`. On a hand-checked minute of the real mic track, four fresh runs scored 7.8-9.4% word error rate (WER) and missed 4 to 9 of 245 spoken words.
 
 - **Budget option:** Microsoft MAI-Transcribe 2.5 through OpenRouter ($0.10/hr, zero-data-retention endpoint available). It missed 28 of 245 words (16.3% WER).
 - **Fallback:** AssemblyAI `assemblyai-stt-3-7` ($0.23/hr). It missed 46 of 245 words (23.7% WER). I still use it for everything outside video editing.
 
-**Honest limits:** The hand check covers one minute of one interview. The full verbatim reference started from Scribe's own text, which flatters its 2.9% WER. Scribe also gives slightly different text on each run: three later runs of the same mic track scored 9.0%, 7.8% and 9.4% on that minute, still ahead of the other two. Speaker labels were not hand-checked.
+**Honest limits:** The hand check covers one minute of one interview. I typed the full reference over one Scribe run. That run scores 2.9%, which is too flattering to quote, and the reference still leans Scribe's way. Scribe gives slightly different text on each run, and the other two models were run once each. Speaker labels were not hand-checked.
 
 Full findings live in [results.md](results.md) (jump straight to the [hand-checked mic test](results.md#hand-checked-reference-on-the-real-mic-track)). API details and gotchas live in [AGENTS.md](AGENTS.md).
 
@@ -21,8 +21,8 @@ Full findings live in [results.md](results.md) (jump straight to the [hand-check
   2. **Tested the top of the public ranking.** I ran the top models from the Artificial Analysis ranking that OpenRouter offers, so one API key covered every vendor. The models disagreed with each other on a third to half of the words.
   3. **Built a local listening page.** To find out who was right, I built `reference.ts` so I could listen to one minute and type what was really said.
   4. **Found the wrong audio track.** While listening, I realised the test audio was the camera's noisy backup track. The video file also holds the real clip-on wireless mic track. On the mic track, disagreement between models dropped from 45-65% to 8-20%.
-  5. **Checked the minute twice.** My first hand reference only wrote down the key words. Against it, AssemblyAI looked best (13.9% WER, Scribe 34.5%). Listening again on good earphones, I found Scribe's "extra" words were really spoken. A second, full verbatim reference flipped the ranking: Scribe v2 2.9%, MAI-Transcribe 2.5 16.3%, AssemblyAI 23.7%.
-  6. **Cross-checked on two more interviews.** A vote between four models on two more interviews showed the same order.
+  5. **Checked the minute twice.** My first hand reference only wrote down the key words. Against it, AssemblyAI looked best (13.9% WER, Scribe 34.5%). Listening again on good earphones, I found Scribe's "extra" words were really spoken. A second, full verbatim reference flipped the ranking: Scribe v2 7.8-9.4% on fresh runs (2.9% on the run I corrected), MAI-Transcribe 2.5 16.3%, AssemblyAI 23.7%.
+  6. **Cross-checked on two more interviews.** Four models voted on two more interviews. Of the three that can drive cuts, AssemblyAI missed the most confirmed words, and MAI-Transcribe 2.5 kept up with Scribe.
   7. **Tested Scribe v3.** Scribe v3 exists (released 2026-11-10), but on 2026-12-20 OpenRouter only had the realtime `scribe-v3-live`. Streaming the test minute to it gave 14.3% WER and no speaker labels, so it does not replace batch Scribe v2.
 
 ## What I learned
@@ -38,7 +38,7 @@ The first 12 rows (marked `Dec`) are from the December 2026 refresh. The last 8 
 
 | Model | Speakers | Word ts | Quality | $/hr | Cutting-ready |
 |---|:---:|:---:|---|--:|:---:|
-| **ElevenLabs Scribe v2** (Dec, OpenRouter) | **✅** | **✅** | **missed 1 of 245 hand-checked words; adds tags like [laughs]** | **$0.22** | **✅ winner** |
+| **ElevenLabs Scribe v2** (Dec, OpenRouter) | **✅** | **✅** | **missed 4-9 of 245 hand-checked words; adds tags like [laughs]** | **$0.22** | **✅ winner** |
 | AssemblyAI assemblyai-stt-3-7 (Dec) | 2 ✅ (+ tiny ghost labels) | ✅ | missed 46 of 245 hand-checked words; fastest, 11s | $0.23 | ✅ |
 | AssemblyAI universal-3-pro (Dec, deprecated) | 2 ✅ | ✅ | most interviewee words | $0.21+ | ✅ |
 | AssemblyAI universal-3-5-pro (Dec, deprecated) | 2 ✅ | ✅ | 11% fewer words than 3-7 | $0.21+ | June winner |
