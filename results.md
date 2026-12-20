@@ -10,6 +10,8 @@
 
 Re-run on 2026-12-19 on the same clip, as a 44.1 kHz mono WAV (AssemblyAI direct) or a 192 kbps MP3 made from it (OpenRouter). June used the original 48 kHz stereo file.
 
+These runs used the camera's noisy backup audio track. A hand-checked test on the real mic track on 2026-12-20 changed the pick: see [Hand-checked reference on the real mic track](#hand-checked-reference-on-the-real-mic-track).
+
 ### AssemblyAI models, head to head
 
 | Model | Status (Dec 2026) | Words | Interviewee words¹ | Word ts | Wall | $/hr |
@@ -48,12 +50,12 @@ All through OpenRouter, so one key covers them (no sign-up per vendor). Alibaba 
 | Model (AA rank) | Words | Speakers (words per label) | Word ts | Wall | $/hr (actual) |
 |---|--:|---|:--:|--:|--:|
 | ElevenLabs Scribe v2 (#8) | 1,339 | 744 / 508 / 67 / 18 / 2 | ✅ | 19.3s | $0.22 |
-| Microsoft MAI-Transcribe 2.5 (#3) | 1,242 | 700 / 543 / 74 / 31 / 27 | ✅ | 10s | $0.10 |
+| Microsoft MAI-Transcribe 2.5 (#3) | 1,375 | 700 / 543 / 74 / 31 / 27 | ✅ | 10s | $0.10 |
 | Mistral Voxtral Small Transcribe 3 (#4) | 1,388 | no diarization | ❌ segments only | 21.2s | $0.24 |
 | Mistral Voxtral Mini Transcribe 3 (#7) | 1,354 | no diarization | ❌ segments only | 18.8s | $0.21 |
 | xAI Grok STT 2.0 (#10) | 615 | no diarization | ✅ | 8s | $0.10 |
 
-- **The leaderboard models hear 20-35% more words than AssemblyAI 3-7** (1,240-1,390 vs 1,025), close to the 1,310-1,330 that Whisper-based models produced in June. Either AssemblyAI drops quiet interviewee speech, or these models add words. Scribe v2 puts about 590 words on interviewee labels vs AssemblyAI's 352.
+- **The leaderboard models hear 30-35% more words than AssemblyAI 3-7** (1,340-1,390 vs 1,025), close to the 1,310-1,330 that Whisper-based models produced in June. Either AssemblyAI drops quiet interviewee speech, or these models add words. Scribe v2 puts about 590 words on interviewee labels vs AssemblyAI's 352.
 - **Scribe v2 and MAI-Transcribe 2.5 are the only ones that give word timestamps and speaker labels** besides AssemblyAI and Deepgram, so they are the real challengers for cutting. Which label is the interviewer was not checked by ear.
 - **The models fall into two camps.** The leaderboard models (Scribe, MAI, Voxtral) agree with each other more (42-51% disagreement) than with AssemblyAI (45-65%). AssemblyAI, Gemini Helium and Deepgram form the other camp. Only a hand-checked reference can say which camp is right.
 - **Voxtral 3 gives no word timestamps** through OpenRouter (it returns a 400 and asks for segments), so it can't drive frame-precise cuts.
@@ -68,6 +70,34 @@ All through OpenRouter, so one key covers them (no sign-up per vendor). Alibaba 
 On the [Artificial Analysis speech-to-text board](https://artificialanalysis.ai/speech-to-text) (read 2026-12-19, AA-WER v2.2), AssemblyAI-STT-3.7 is 11th at 2.44% WER. The top four: Alibaba Fun-Realtime-ASR-preview 1.67%, ElevenLabs Scribe v3 1.87%, Microsoft MAI-Transcribe-2.5 1.88%, Mistral Voxtral Small Transcribe 3 1.93%. Deepgram Nova-3 is at 5.10%. Those are clean benchmark sets, and not all of those models return word timestamps and diarization, which cutting needs. They are not tested on this clip.
 
 ---
+
+### Hand-checked reference on the real mic track
+
+ElevenLabs Scribe v2 wins on the real mic track. It catches almost every word with usable timings.
+
+Earlier tests in this refresh used the camera's backup audio track (heavy ambient noise). The video also has a wireless clip-on mic track aligned within 0.1 s, so the same timestamps apply. On it, word-level disagreement across the 7:28 clip dropped from 45-65% to 8-20% (AssemblyAI vs MAI 8.0%, Scribe vs MAI 13.9%, AssemblyAI vs Scribe 19.7%).
+
+| Model | Backup track words | Mic track words |
+| --- | ---: | ---: |
+| AssemblyAI `assemblyai-stt-3-7` | 1,025 | 1,407 |
+| ElevenLabs Scribe v2 | 1,339 | 1,650 |
+| Microsoft MAI-Transcribe 2.5 | 1,375 | 1,469 |
+
+The interviewer hand-checked the most disputed minute (3:10-4:10) twice. Scores are word error rate (WER, lower is better), ignoring sound tags like `[laughs]`. Reference A ("key words", 194 words) was typed quickly for the main conversation only. Reference B ("full verbatim", 245 words) corrected Scribe's text on good earphones.
+
+| Model | Ref A WER | Ref B WER | Ref B missed / extra / changed |
+| --- | ---: | ---: | ---: |
+| ElevenLabs Scribe v2 | 34.5% | 2.9% | 1 / 3 / 3 |
+| Microsoft MAI-Transcribe 2.5 | 18.0% | 16.3% | 28 / 2 / 10 |
+| Gemini Carbon (LLM, no timestamps) | 39.2% | 22.0% | - |
+| AssemblyAI `assemblyai-stt-3-7` | 13.9% | 23.7% | 46 / 1 / 11 |
+
+- **Why the ranking flipped.** Against reference A, Scribe missed only 1 of 194 words. Almost all its errors were 54 extra words. A second listen showed they were really spoken: whole sentences from the quieter second interviewee and overlapping speech. AssemblyAI had zero words Scribe lacked.
+- **Completeness matters for cutting.** A key-words reference rewards the model that writes the least. A missed sentence looks like silence, so a cut can land in the middle of speech.
+- **Timings and sound tags.** Scribe's word start times match AssemblyAI's within about 0.05 s (median, 1,153 matched points across the clip), usable for cuts. It also emits sound tags like `[laughs]` (7 in this minute), helping choose cuts.
+- **Limits.** Reference B started from Scribe's text, flattering its 2.9% WER. The fair signal is what other models miss. This is one minute of one interview. Speaker labels were not hand-checked (in this minute Scribe put 32 words on the third speaker, AssemblyAI 17).
+- **Scribe v3.** Released 2026-11-10. ElevenLabs claims 27% fewer word errors than v2. It was not on OpenRouter on 2026-12-20, and not listed on fal or Replicate, so it is untested here.
+- **Reproduce.** `bun reference.ts <audio> [start]` serves a local page with audio and transcripts side by side and saves the typed reference. `bun reference.ts score` scores every model against it. `bun ai-reference.ts <clip> <model>` asks an audio-capable LLM for a listening transcript.
 
 ## June 2026 scorecard (all 14 models attempted)
 
@@ -136,9 +166,9 @@ At these volumes cost is irrelevant — pick on quality. AssemblyAI wins on both
 
 ## Recommendation
 
-1. **Transcribe all 5 interviews with AssemblyAI `assemblyai-stt-3-7`** (`speech_models: ["assemblyai-stt-3-7"]`, `speaker_labels: true`).
+1. **Transcribe the interviews with ElevenLabs Scribe v2** on the mic track, not the camera backup (`bun transcribe.ts ord:elevenlabs/scribe-v2 <audio>`, via OpenRouter with `diarize: true`). AssemblyAI `assemblyai-stt-3-7` is the fallback.
 2. Optionally run **Gemini Helium** as a second pass for *topic/theme understanding only* — never trust its timestamps.
-3. Build the cut-proposal layer on top of the normalized AssemblyAI JSON (Speaker A = interviewer, Speaker B = interviewee).
+3. Build the cut-proposal layer on top of the normalized JSON. Check by ear which speaker label is the interviewer: Scribe's labels were not hand-checked.
 
 ---
 

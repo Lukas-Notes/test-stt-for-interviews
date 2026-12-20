@@ -21,7 +21,7 @@ if (!provider || !audioPath) {
 const audio = Bun.file(audioPath);
 if (!(await audio.exists())) { console.error("no such file:", audioPath); process.exit(1); }
 
-const OUT = `${import.meta.dir}/out`;
+const OUT = process.env.OUT_DIR ?? `${import.meta.dir}/out`; // OUT_DIR keeps runs on another audio track apart
 const need = (k: string) => { const v = Bun.env[k]; if (!v) { console.error(`missing ${k} in .env`); process.exit(1); } return v; };
 const opt = (k: string) => Bun.env[k] ?? null;
 

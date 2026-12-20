@@ -8,12 +8,15 @@ Working notes for an AI agent (or human) picking this project back up. Everythin
 
 ## What this is
 
-An experiment to find the best speech-to-text provider for AI-assisted video cutting of short street interviews (clip-on wireless mic, English with various European accents). The decision: **AssemblyAI `assemblyai-stt-3-7`** (June pick `universal-3-5-pro` was deprecated 2026-11-17; it still ran on 2026-12-19). See `results.md` for the full comparison, `README.md` for the short version.
+An experiment to find the best speech-to-text provider for AI-assisted video cutting of short street interviews (clip-on wireless mic, English with various European accents). The decision: **ElevenLabs Scribe v2 via OpenRouter** (`ord:elevenlabs/scribe-v2`), after a hand-checked minute on the real mic track on 2026-12-20. AssemblyAI `assemblyai-stt-3-7` is the runner-up (June pick `universal-3-5-pro` was deprecated 2026-11-17; it still ran on 2026-12-19). See `results.md` for the full comparison, `README.md` for the short version.
 
 The harness:
 - `transcribe.ts` — one Bun script, dispatches to any provider, writes a **normalized** JSON + the **raw** API response.
 - `compare.ts` — folds all `out/*.json` into a scorecard → `COMPARISON.md`.
-- `agreement.ts` — word-level disagreement (WER) between transcripts in `out/`. Agreement, not accuracy: there is no hand-made reference.
+- `agreement.ts` — word-level disagreement (WER) between transcripts in `out/`. Agreement, not accuracy. Tags like `[laughs]` are stripped before counting.
+- `reference.ts` — accuracy against a hand-made reference. `bun reference.ts [audio] [startSec]` serves a local page (audio + transcripts side by side) and saves what you type to `out/reference.json`; `bun reference.ts score` scores every model against it. A reference typed as key words favours the model that writes least: type every spoken word.
+- `ai-reference.ts` — asks audio-capable LLMs on OpenRouter for a listening transcript of a clip; the page shows them as extra columns.
+- `OUT_DIR=<dir>` on any of these keeps runs on another audio track apart (the mic-track runs live in `out/mic`).
 - `convert-mp3.ts` — WAV → MP3 192 kbps (needed for OpenRouter, which wants base64 audio).
 - `run-all.sh <audio>`, `run-batch2.sh <audio>` — run providers in parallel, then compare.
 
