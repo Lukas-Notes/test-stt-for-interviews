@@ -118,10 +118,28 @@ The interviewer hand-checked the most disputed minute (3:10-4:10) twice. Scores 
 - **Timings and sound tags.** Scribe's word start times match AssemblyAI's within about 0.05 s (median, 1,153 matched points across the clip), usable for cuts. It also emits sound tags like `[laughs]` (7 in this minute), helping choose cuts.
 - **Limits.** Reference B started from Scribe's text, flattering its 2.9% WER. So 2.9% is the reference's own seed, not a fair score. Four later runs of the same mic track scored 9.0%, 7.8%, 9.4% and 8.6% against reference B (missed 4, 6, 9 and 8 words) and returned 3 or 4 speaker labels. That is still ahead of MAI (16.3%) and AssemblyAI (23.7%), which were run once each. The fair signal is what other models miss. This is one minute of one interview. Speaker labels were not hand-checked (in this minute Scribe put 32 words on the third speaker, AssemblyAI 17).
 - **Speaker labels, checked by a listening model only.** Gemini 4 Neon listened to the whole mic track next to a fresh Scribe transcript. It flagged 5 of 361 speaker turns as given to the wrong label and 1 of 33 `[laughs]` tags as not a laugh. That is a second model's opinion, not a hand check: of its 3 word corrections inside the hand-checked minute, 2 matched the reference and 1 did not.
-- **Scribe v3.** Released 2026-11-10. ElevenLabs claims 27% fewer word errors than v2. On 2026-12-20 OpenRouter only had the realtime `scribe-v3-live`, not the batch model, and fal and Replicate did not list it, so batch v3 is untested here.
+- **Scribe v3.** Released 2026-11-10. ElevenLabs claims 27% fewer word errors than v2. On 2026-12-20 OpenRouter only had the realtime `scribe-v3-live`, not the batch model, and fal and Replicate did not list it, so batch v3 is untested here. **Update 2026-12-22:** batch `elevenlabs/scribe-v3` (`elevenlabs/scribe-v3-20261110`, ZDR, diarization, word timestamps, sound tags) arrived on OpenRouter and was benchmarked below on the 60s reference clip; **kept v2** as the production pick.
 - **Scribe v3 Live does not replace batch v2.** A recorded file can be streamed to it over a WebSocket (`bun live.ts <audio>`). On the hand-checked minute it wrote 230 words and scored 14.3% WER against reference B: better than MAI (16.3%) and AssemblyAI (23.7%), behind batch v2 (7.8-9.4% on fresh runs). It gave word timestamps but no speaker labels and no sound tags, and cutting needs speaker labels. Two runs at real-time pace gave the same score.
 - **Zero data retention.** Scribe v2 and MAI-Transcribe 2.5 both have zero-data-retention endpoints on OpenRouter. `ZDR=1 bun transcribe.ts ...` only routes to those and fails if the model has none (checked: Scribe v2 and MAI-Transcribe 2.5 run, Grok STT 2.0 is refused).
 - **Reproduce.** `bun reference.ts <audio> [start]` serves a local page with audio and transcripts side by side and saves the typed reference. `bun reference.ts score` scores every model against it. `bun ai-reference.ts <clip> <model>` asks an audio-capable LLM for a listening transcript.
+
+### Batch Scribe v3 ZDR benchmark (2026-12-22)
+
+Batch `elevenlabs/scribe-v3` (`elevenlabs/scribe-v3-20261110`) appeared on OpenRouter with ZDR (`provider={"zdr":true}`), diarization, word timestamps, and inline `[laughs]` sound tags in the same raw schema as v2 (`text`, `usage`, `task`, `language`, `language_confidence`, `duration`, `segments`, `words`), priced at `$0.20/hr` (`$0.00333` for 60s vs `$0.00367` / `$0.22/hr` for v2).
+
+Because `LV-Archive-HDD` was not mounted on 2026-12-22, the test ran on the exact 60.0s mic reference clip `out/mic/reference-clip-190.wav` (3 fresh `ZDR=1` v3 runs plus 2 fresh `ZDR=1` v2 control runs on the identical 60s clip, saved under `out/mic/fresh-runs/clip190-*`), scored against Reference B (`out/mic/reference.json`, 245 words):
+
+| Run (60s `reference-clip-190.wav`, `ZDR=1`) | WER | Missed | Extra | Changed | Words | Spk | Tags | Wall | $/hr |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `scribe-v3` run 1 | 17.6% | 15 | 14 | 14 | 244 | 3 | 5 | 3.7s | $0.20 |
+| `scribe-v3` run 2 | 15.9% | 17 | 9 | 13 | 237 | 3 | 7 | 3.7s | $0.20 |
+| `scribe-v3` run 3 | 15.5% | 16 | 8 | 14 | 237 | 3 | 5 | 2.6s | $0.20 |
+| `scribe-v2` control run 1 | 13.5% | 7 | 14 | 12 | 252 | 3 | 6 | 3.2s | $0.22 |
+| `scribe-v2` control run 2 | 13.9% | 6 | 16 | 12 | 255 | 3 | 7 | 3.4s | $0.22 |
+
+Full-clip Dec 20 baselines on the same `190-250s` window (for context; cropping to 60s raises boundary errors on both models): `v2` 4 fresh full runs `7.8-9.4%` (`4-9` missed), `v3-live` `14.3%` (no speakers/tags), `MAI 2.5` `16.3%` (`28` missed), `AssemblyAI 3-7` `23.7%` (`46` missed).
+
+**Decision: keep `elevenlabs/scribe-v2`.** On the exact same 60s noisy mic clip, v2 beat v3 on mean WER (`13.7%` vs `16.3%`) and missed less than half as many words (`6-7` vs `15-17`; v3 dropped several real phrases). Caveat: Reference B was originally typed over a v2 run, so re-test v3 once on the full 7:28 mic track next time `LV-Archive-HDD` is mounted.
 
 ### Model vote on two more interviews
 
